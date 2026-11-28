@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f2223">
+<title>إسحاق Vision · فحص أضرار السيارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('iv-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+:root{
+  --bg:#f2f3f3;--surface:#fff;--surface-2:#f7f8f8;--ink:#1f2223;--muted:#5d6362;--faint:#8a908f;--line:#dfe2e1;--line-2:#eceeed;
+  --brand:#b8232a;--brand-ink:#fff;--brand-soft:#f8e6e7;--charcoal:#1f2223;--charcoal-2:#2b2f30;--on-dark:#eef1f0;--on-dark-muted:#a3abaa;
+  --ok:#2f8f5b;--ok-soft:#e3f2ea;--warn:#b7791f;--warn-soft:#fbf1df;--bad:#b8232a;--bad-soft:#f8e6e7;--info:#2f6f8f;--info-soft:#e3eff5;
+  --sev-light:#e9a23b;--sev-medium:#e2662a;--sev-heavy:#b8232a;
+  --r-sm:8px;--r:12px;--r-lg:16px;--shadow:0 1px 2px rgba(20,22,23,.06),0 4px 16px rgba(20,22,23,.06);--shadow-lg:0 10px 40px rgba(20,22,23,.18);
+  --f-display:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;--f-body:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+[data-theme=dark]{
+  --bg:#141617;--surface:#1c1f20;--surface-2:#222627;--ink:#eef1f0;--muted:#a3abaa;--faint:#7b8382;--line:#303536;--line-2:#272b2c;
+  --brand-soft:#3a1d1f;--ok-soft:#18302a;--warn-soft:#33291a;--bad-soft:#3a1d1f;--info-soft:#18293a;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.num,.mono{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hidden{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:40;background:var(--charcoal);color:var(--on-dark);padding:env(safe-area-inset-top,0) 0 0}
+.top-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.brand img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#dfe1e0}
+.brand b{font:700 16px/1.2 var(--f-display);display:block}
+.brand small{color:var(--on-dark-muted);font-size:12px;display:block}
+.top-ref{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-dark-muted)}
+.top-ref .num{color:var(--on-dark);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;line-height:1.6}
+.pill.draft{background:#3a3f40;color:#e8ebea}.pill.final{background:var(--ok);color:#fff}
+.icon-btn{background:transparent;border:1px solid #3d4344;color:var(--on-dark);border-radius:10px;height:38px;min-width:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:13px}
+.icon-btn:hover{background:#2b2f30}
+.icon-btn svg{width:18px;height:18px}
+
+/* stepper */
+.steps{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:30}
+.steps-in{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:0 10px}
+.step{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;font-size:14px;justify-content:center}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);font:600 13px var(--f-mono);flex:none}
+.step[aria-current=step]{color:var(--ink);border-color:var(--brand)}
+.step[aria-current=step] .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.step:focus-visible{outline:2px solid var(--brand);outline-offset:-4px}
+
+main{max-width:1280px;margin:0 auto;padding:22px 18px 120px}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 18px;flex-wrap:wrap}
+.page-h h1{font:800 24px/1.3 var(--f-display);margin:0}
+.page-h p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.card-h h2,.card-h h3{font:700 16px/1.4 var(--f-display);margin:0}
+.card-b{padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.inp{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.inp:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+textarea.inp{min-height:90px;resize:vertical}
+.inp-row{display:flex;gap:8px}
+.inp-row .inp{flex:1}
+.hint{font-size:12px;color:var(--faint)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 16px;min-height:44px;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--surface-2)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.dark{background:var(--charcoal);border-color:var(--charcoal);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* capture */
+.cover{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.meter{flex:1;min-width:200px;height:8px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.slot{position:relative;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--surface-2);aspect-ratio:4/3;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.slot:hover{border-color:var(--brand)}
+.slot.req::after{content:"مطلوب";position:absolute;top:8px;inset-inline-start:8px;font-size:11px;font-weight:600;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:1px 8px}
+.slot svg.sil{width:74%;max-height:52%;color:var(--faint)}
+.slot b{font-size:14px}
+.slot small{color:var(--faint);font-size:12px}
+.slot.filled{border-style:solid;padding:0;background:#000}
+.slot.filled::after{display:none}
+.slot.filled img{width:100%;height:100%;object-fit:cover}
+.slot .cap{position:absolute;inset-inline:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600}
+.q{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600}
+.q.ok{background:var(--ok);color:#fff}.q.warn{background:var(--warn);color:#fff}
+.slot .x{position:absolute;top:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.slot .x svg{width:16px;height:16px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.tips li{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.tips li b{color:var(--ink);display:block;font-size:13.5px}
+.tips svg{width:20px;height:20px;color:var(--brand);flex:none;margin-top:2px}
+
+/* damage workspace */
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+@media(max-width:1020px){.ws{grid-template-columns:1fr}}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line-2);scrollbar-width:thin}
+.thumb{position:relative;flex:none;width:92px;height:68px;border-radius:9px;overflow:hidden;border:2px solid transparent;background:#000;padding:0}
+.thumb img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.thumb[aria-current=true]{border-color:var(--brand)}
+.thumb[aria-current=true] img{opacity:1}
+.thumb .c{position:absolute;bottom:3px;inset-inline-start:3px;background:rgba(0,0,0,.65);color:#fff;font:600 11px var(--f-mono);border-radius:6px;padding:0 5px}
+.thumb .rv{position:absolute;top:3px;inset-inline-end:3px;width:16px;height:16px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.thumb .rv svg{width:11px;height:11px;color:#fff}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+.toolbar .sp{flex:1}
+.stage-wrap{background:#0e0f10;display:flex;justify-content:center;align-items:center;min-height:320px;border-radius:0 0 var(--r-lg) var(--r-lg);overflow:hidden}
+.stage{position:relative;display:inline-block;max-width:100%;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage img{max-width:100%;max-height:68vh;display:block}
+.stage.drawing{cursor:crosshair}
+.box{position:absolute;border:2px solid var(--c,#e2662a);border-radius:4px;background:color-mix(in srgb,var(--c,#e2662a) 12%,transparent);cursor:pointer;line-height:1.2}
+.box.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.box .tag{position:absolute;top:-1px;inset-inline-start:-1px;transform:translateY(-100%);background:var(--c);color:#fff;font:600 11px/1 var(--f-body);padding:4px 6px;border-radius:5px 5px 0 0;white-space:nowrap}
+.box.ai{border-style:dashed}
+.box.temp{border-style:dashed;--c:#fff;pointer-events:none}
+.box .h{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--c);border-radius:50%;bottom:-8px;inset-inline-end:-8px;cursor:nwse-resize;display:none}
+.box.sel .h{display:block}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:56px;height:56px;color:var(--faint);margin-bottom:8px}
+
+.dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ditem{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line-2);cursor:pointer;background:transparent;border-inline:0;border-top:0;text-align:start;width:100%}
+.ditem:hover{background:var(--surface-2)}
+.ditem[aria-current=true]{background:var(--brand-soft)}
+.dn{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font:600 12px var(--f-mono);background:var(--c)}
+.ditem b{display:block;font-size:14px}
+.ditem small{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)}.b-warn{background:var(--warn-soft);color:var(--warn)}.b-bad{background:var(--bad-soft);color:var(--bad)}.b-info{background:var(--info-soft);color:var(--info)}.b-mute{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.ed{display:grid;gap:12px}
+.ed .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* car map */
+.carmap{display:flex;justify-content:center;padding:6px 0}
+.carmap svg{width:100%;max-width:230px;height:auto}
+.carmap .p{fill:var(--surface-2);stroke:var(--faint);stroke-width:1.2;cursor:pointer;transition:fill .15s}
+.carmap .p:hover{fill:var(--line)}
+.carmap .p.s1{fill:#f6d9a4}.carmap .p.s2{fill:#f2b48f}.carmap .p.s3{fill:#e58b8f}
+[data-theme=dark] .carmap .p.s1{fill:#6b5222}[data-theme=dark] .carmap .p.s2{fill:#6e3a22}[data-theme=dark] .carmap .p.s3{fill:#6e2226}
+.carmap .p.on{stroke:var(--brand);stroke-width:2.5}
+.carmap .glass{fill:#cfe3ea}
+[data-theme=dark] .carmap .glass{fill:#2c4650}
+.carmap text{font:600 10px var(--f-mono);fill:var(--ink);pointer-events:none}
+.legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-2px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat small{color:var(--muted);font-size:12px;display:block}
+.stat b{font:800 22px/1.3 var(--f-display)}
+
+/* report */
+.report{background:#fff;color:#1f2223;max-width:860px;margin:0 auto;border-radius:6px;box-shadow:var(--shadow-lg);padding:36px 40px;font-size:13.5px}
+.report h1{font:800 22px/1.3 var(--f-display);margin:0}
+.report h2{font:700 15px/1.4 var(--f-display);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #b8232a;display:flex;align-items:center;gap:8px}
+.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:16px;border-bottom:1px solid #dfe2e1}
+.rp-brand{display:flex;gap:12px;align-items:center}
+.rp-brand img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.rp-brand small{color:#5d6362;display:block}
+.rp-meta{text-align:start;font-size:12.5px;color:#5d6362;line-height:1.9}
+.rp-meta b{color:#1f2223}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #dfe2e1;border-radius:8px;overflow:hidden}
+.kv div{padding:8px 12px;border-bottom:1px solid #eceeed;border-inline-end:1px solid #eceeed}
+.kv small{display:block;color:#5d6362;font-size:11.5px}
+.kv b{font-weight:600}
+.rtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.rtable th{background:#f2f3f3;text-align:start;padding:8px;font-weight:700;border-bottom:1px solid #dfe2e1}
+.rtable td{padding:8px;border-bottom:1px solid #eceeed;vertical-align:top}
+.rp-sum{background:#f7f8f8;border-inline-start:4px solid #b8232a;padding:12px 14px;border-radius:6px;white-space:pre-wrap}
+.rp-overview{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center}
+.rp-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rp-photo{break-inside:avoid;border:1px solid #dfe2e1;border-radius:8px;overflow:hidden}
+.rp-photo .stage img{max-height:none;width:100%}
+.rp-photo .stage{display:block}
+.rp-photo figcaption{padding:6px 10px;font-size:12px;color:#5d6362;display:flex;justify-content:space-between}
+.rp-ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp-ba figure{margin:0}.rp-ba img{width:100%;border-radius:6px}.rp-ba figcaption{text-align:center;font-size:12px;color:#5d6362}
+.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}
+.rp-sign div{border-top:1px solid #1f2223;padding-top:6px;font-size:12px;color:#5d6362}
+.rp-foot{margin-top:24px;font-size:11px;color:#8a908f;border-top:1px solid #eceeed;padding-top:10px;line-height:1.7}
+.rp-est{background:#fbf1df;border:1px solid #f0d9a8;border-radius:8px;padding:10px 14px}
+.report .badge{font-size:11px}
+.rep-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+
+/* drawer & modal */
+.scrim{position:fixed;inset:0;background:rgba(10,11,12,.5);z-index:80;display:flex;justify-content:flex-start}
+.drawer{width:min(440px,100%);height:100%;background:var(--surface);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer header h2{margin:0;font:700 18px var(--f-display)}
+.drawer .body{overflow:auto;flex:1;padding:12px}
+.hist{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface)}
+.hist img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--surface-2)}
+.hist .t{flex:1;min-width:0}
+.hist b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist small{color:var(--muted);font-size:12px}
+.modal-s{position:fixed;inset:0;background:rgba(10,11,12,.5);z-index:90;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column}
+.modal header{padding:16px 20px;border-bottom:1px solid var(--line);font:700 17px var(--f-display)}
+.modal .body{padding:18px 20px;overflow:auto;display:grid;gap:14px}
+.modal footer{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start}
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th,.ptable td{padding:6px;border-bottom:1px solid var(--line-2);text-align:start}
+.ptable input{width:84px;min-height:34px;padding:4px 8px}
+
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:var(--charcoal);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow-lg);z-index:100;font-size:14px;max-width:min(92vw,520px);animation:pop .2s ease-out}
+.toast.err{background:var(--bad)}
+@keyframes pop{from{opacity:0;transform:translate(50%,10px)}to{opacity:1;transform:translate(50%,0)}}
+.busy{position:fixed;inset:0;background:rgba(10,11,12,.55);z-index:95;display:grid;place-items:center;color:#fff;text-align:center}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.footbar{position:fixed;bottom:0;inset-inline:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:35;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0))}
+.footbar .in{max-width:1280px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.footbar .in .sp{flex:1}
+.footbar .msg{font-size:13px;color:var(--muted)}
+
+@media(max-width:640px){
+  .step .t{display:none}.steps{top:58px}
+  .top-ref .lbl,.brand>span,.footbar .msg{display:none}.top-in{gap:8px;padding:10px 12px}.top-ref{font-size:12px}.icon-btn{min-width:34px;height:34px;padding:0 7px}
+  .slots{grid-template-columns:1fr 1fr;gap:8px}.slot small{display:none}
+  .report{padding:20px 16px}.kv{grid-template-columns:1fr 1fr}.rp-overview{grid-template-columns:1fr}.rp-photos{grid-template-columns:1fr}
+  .page-h h1{font-size:20px}
+}
+@media print{
+  body{background:#fff}
+  .top,.steps,.footbar,.rep-tools,.page-h,.toast,.no-print{display:none!important}
+  main{padding:0;max-width:none}
+  .report{box-shadow:none;border-radius:0;padding:0;max-width:none}
+  .report h2{break-after:avoid}
+  @page{size:A4;margin:14mm}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" id="home-link" aria-label="إسحاق Vision">
+      <img src="https://ishaq.com.sa/wp-content/themes/ishaq-pdr/assets/ishaq-logo-header.jpg" alt="" width="40" height="40">
+      <span><b>إسحاق Vision</b><small>فحص أضرار السيارات</small></span>
+    </a>
+    <div class="top-ref"><span class="lbl">رقم الفحص</span><span class="num" id="ref-top">—</span><span id="status-pill" class="pill draft">مسودة</span></div>
+    <button class="icon-btn" id="btn-new" title="فحص جديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="sr">فحص جديد</span></button>
+    <button class="icon-btn" id="btn-hist" title="سجل الفحوص"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="sr">سجل الفحوص</span></button>
+    <button class="icon-btn" id="btn-settings" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="sr">الإعدادات</span></button>
+    <button class="icon-btn" id="btn-theme" title="الوضع الداكن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span class="sr">الوضع الداكن</span></button>
+  </div>
+</header>
+<nav class="steps" aria-label="مراحل الفحص"><div class="steps-in" id="steps"></div></nav>
+<main id="main"></main>
+<div class="footbar"><div class="in" id="footbar"></div></div>
+<input type="file" id="file-one" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="file-many" accept="image/*" multiple class="hidden">
+<input type="file" id="file-import" accept="application/json" class="hidden">
+<div id="layer"></div>
+
+<script>
+'use strict';
+/* ---------- constants ---------- */
+const KINDS={dent:'طعجة',scratch:'خدش',crack:'كسر أو شرخ',paint_chip:'تقشّر بوية',hail:'نقرات برد',other:'أخرى'};
+const KIND_EN={dent:'dent',scratch:'scratch',crack:'crack',paint_chip:'paint_chip',hail:'hail',other:'other'};
+const SEV={light:'خفيف',medium:'متوسط',heavy:'شديد'};
+const SEV_RANK={light:1,medium:2,heavy:3};
+const SEV_COLOR={light:'#e9a23b',medium:'#e2662a',heavy:'#b8232a'};
+const SIZE={small:'صغير',medium:'متوسط',large:'كبير'};
+const PDR={possible:'مناسب لـ PDR',inspection:'يحتاج معاينة',unlikely:'سمكرة تقليدية'};
+const PDR_CLS={possible:'b-ok',inspection:'b-warn',unlikely:'b-bad'};
+const PANELS={front_bumper:'الصدام الأمامي',hood:'الكبوت',windshield:'الزجاج الأمامي',roof:'السقف',rear_glass:'الزجاج الخلفي',trunk:'الشنطة',rear_bumper:'الصدام الخلفي',fl_fender:'الرفرف الأمامي الأيسر',fr_fender:'الرفرف الأمامي الأيمن',fl_door:'الباب الأمامي الأيسر',fr_door:'الباب الأمامي الأيمن',rl_door:'الباب الخلفي الأيسر',rr_door:'الباب الخلفي الأيمن',rl_quarter:'الرفرف الخلفي الأيسر',rr_quarter:'الرفرف الخلفي الأيمن',headlight_l:'الشمعة الأمامية اليسرى',headlight_r:'الشمعة الأمامية اليمنى',taillight_l:'الشمعة الخلفية اليسرى',taillight_r:'الشمعة الخلفية اليمنى',mirror_l:'المراية اليسرى',mirror_r:'المراية اليمنى',unknown:'غير محدد'};
+const VIEWS=[
+  {id:'front',label:'الأمام',req:true,hint:'قف أمام السيارة بمسافة مترين'},
+  {id:'front_left',label:'الأمام يسار',hint:'من زاوية ٤٥° للزاوية الأمامية'},
+  {id:'left',label:'الجانب الأيسر',req:true,hint:'جانب السائق كاملاً'},
+  {id:'rear_left',label:'الخلف يسار',hint:'زاوية ٤٥° للزاوية الخلفية'},
+  {id:'back',label:'الخلف',req:true,hint:'الشنطة والصدام كاملين'},
+  {id:'rear_right',label:'الخلف يمين',hint:'زاوية ٤٥° للزاوية الخلفية'},
+  {id:'right',label:'الجانب الأيمن',req:true,hint:'جانب الراكب كاملاً'},
+  {id:'front_right',label:'الأمام يمين',hint:'زاوية ٤٥° للزاوية الأمامية'},
+  {id:'roof',label:'السقف',hint:'مهم لنقرات البرد'},
+];
+const VIEW_LABEL=Object.fromEntries([...VIEWS.map(v=>[v.id,v.label]),['detail','لقطة قريبة'],['before','قبل الإصلاح'],['after','بعد الإصلاح'],['top','من الأعلى'],['unclear','غير واضح']]);
+const STEPS=[['car','السيارة'],['photos','التصوير'],['damage','الأضرار'],['report','التقرير']];
+const DEFAULT_PRICES={dent:{small:150,medium:300,large:550},scratch:{small:100,medium:200,large:350},crack:{small:0,medium:0,large:0},paint_chip:{small:80,medium:150,large:250},hail:{small:60,medium:90,large:140},other:{small:100,medium:200,large:300}};
+const SEV_FACTOR={light:1,medium:1.3,heavy:1.7};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const clamp=(v,a=0,b=100)=>Math.min(b,Math.max(a,v));
+const arNum=n=>Number(n).toLocaleString('ar-SA');
+const fmtDate=t=>new Date(t).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});
+const sar=n=>Number(n).toLocaleString('ar-SA')+' ر.س';
+const ICON={
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+ ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M12 9v6M9 12h6"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+ prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+ print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+ wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
+};
+const SIL={
+ front:'<svg class="sil" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M18 46V34l10-18h64l10 18v12"/><rect x="12" y="44" width="96" height="14" rx="5"/><path d="M30 18h60"/><circle cx="26" cy="51" r="4"/><circle cx="94" cy="51" r="4"/><path d="M18 60v6M102 60v6"/></svg>',
+ back:'<svg class="sil" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M18 46V32l12-16h60l12 16v14"/><rect x="12" y="44" width="96" height="14" rx="5"/><rect x="44" y="48" width="32" height="7" rx="1"/><path d="M14 50h12M94 50h12M18 60v6M102 60v6"/></svg>',
+ side:'<svg class="sil" viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M8 42V32l14-4 18-14h46l20 14 20 4 6 10v4H8z"/><path d="M44 16v12M68 14v14"/><circle cx="34" cy="46" r="8"/><circle cx="108" cy="46" r="8"/></svg>',
+ corner:'<svg class="sil" viewBox="0 0 130 70" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 48V36l12-6 18-16h50l18 16 12 6v12z"/><path d="M10 40l26 4h36"/><circle cx="30" cy="52" r="8"/><circle cx="100" cy="52" r="7"/></svg>',
+ roof:'<svg class="sil" viewBox="0 0 80 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="14" y="6" width="52" height="108" rx="18"/><path d="M20 34h40M20 86h40"/><rect x="22" y="40" width="36" height="40" rx="5"/></svg>',
+};
+const silFor=v=>v==='front'?SIL.front:v==='back'?SIL.back:(v==='left'||v==='right')?SIL.side:v==='roof'?SIL.roof:SIL.corner;
+
+/* ---------- storage (IndexedDB) ---------- */
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('ishaq-vision',1);r.onupgradeneeded=()=>r.result.createObjectStore('inspections',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ tx(mode){return this.db.transaction('inspections',mode).objectStore('inspections')},
+ put(o){return new Promise((res,rej)=>{const q=this.tx('readwrite').put(o);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})},
+ del(id){return new Promise((res,rej)=>{const q=this.tx('readwrite').delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})},
+ all(){return new Promise((res,rej)=>{const q=this.tx('readonly').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})},
+ get(id){return new Promise((res,rej)=>{const q=this.tx('readonly').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+};
+const store={get(k,d){try{const v=localStorage.getItem('iv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('iv-'+k,JSON.stringify(v))}catch(e){}}};
+let settings=Object.assign({pin:'',tech:'',showEstimate:false,prices:DEFAULT_PRICES,lastRef:0},store.get('settings',{}));
+const saveSettings=()=>store.set('settings',settings);
+
+/* ---------- state ---------- */
+let insp=null, step='car', curPhoto=null, curDmg=null, drawMode=false, mapFilter=null, saveT=null, dbReady=false;
+function newInspection(){
+  settings.lastRef=(settings.lastRef||0)+1; saveSettings();
+  const d=new Date(); const ref='IV-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+String(settings.lastRef).padStart(4,'0');
+  return {id:uid(),ref,createdAt:Date.now(),updatedAt:Date.now(),status:'draft',vehicle:{make:'',model:'',year:'',color:'',plate:'',vin:'',mileage:''},customer:{name:'',phone:''},reviewer:settings.tech||'',note:'',summary:'',photos:[],aiModel:''};
+}
+function persist(){ if(!insp) return; insp.updatedAt=Date.now(); clearTimeout(saveT); saveT=setTimeout(()=>{ if(dbReady) DB.put(insp).catch(()=>toast('تعذر الحفظ على هذا الجهاز',true)); else store.set('fallback',insp); },400); }
+const photosOf=(f)=>insp.photos.filter(f);
+const mainPhotos=()=>photosOf(p=>!['before','after','vin'].includes(p.view));
+const allDamages=()=>mainPhotos().flatMap(p=>p.damages.map(d=>({...d,photo:p})));
+const photoById=id=>insp.photos.find(p=>p.id===id);
+
+/* ---------- UI primitives ---------- */
+function toast(msg,err=false){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast'+(err?' err':'');t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),err?5200:2800)}
+function busy(on,msg='جاري التحليل…'){let b=$('#busy');if(!on){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='busy';b.className='busy';document.body.appendChild(b)}b.innerHTML=`<div><div class="spin"></div><div>${esc(msg)}</div></div>`}
+function modal({title,body,actions=[]}){
+  return new Promise(resolve=>{
+    const s=document.createElement('div');s.className='modal-s';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');
+    s.innerHTML=`<div class="modal"><header>${esc(title)}</header><div class="body">${body}</div><footer></footer></div>`;
+    const f=s.querySelector('footer');
+    actions.forEach(a=>{const b=document.createElement('button');b.className='btn '+(a.cls||'');b.textContent=a.label;b.onclick=()=>{const v=a.value?.(s);if(v===false)return;s.remove();resolve(a.id)};f.appendChild(b)});
+    s.addEventListener('click',e=>{if(e.target===s){s.remove();resolve(null)}});
+    s.addEventListener('keydown',e=>{if(e.key==='Escape'){s.remove();resolve(null)}});
+    $('#layer').appendChild(s); (s.querySelector('input,select,textarea,button:not(.ghost)')||s).focus?.();
+  });
+}
+const confirmBox=(title,text,danger)=>modal({title,body:`<p style="margin:0">${esc(text)}</p>`,actions:[{id:'yes',label:'تأكيد',cls:danger?'primary':'dark'},{id:'no',label:'إلغاء',cls:'ghost'}]}).then(r=>r==='yes');
+
+/* ---------- image processing ---------- */
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function prepareFile(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await loadImg(url);
+    const max=1600, s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.round(img.naturalWidth*s), h=Math.round(img.naturalHeight*s);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    const src=c.toDataURL('image/jpeg',.86);
+    return {src,w,h,quality:quality(img,img.naturalWidth,img.naturalHeight)};
+  } finally { URL.revokeObjectURL(url); }
+}
+function quality(img,nw,nh){
+  const W=320,H=Math.max(1,Math.round(320*nh/nw));const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data;const gray=new Float32Array(W*H);let sum=0;
+  for(let i=0,j=0;i<d.length;i+=4,j++){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];gray[j]=v;sum+=v}
+  const bright=sum/(W*H);let lap=0,lap2=0,n=0;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=y*W+x;const v=4*gray[k]-gray[k-1]-gray[k+1]-gray[k-W]-gray[k+W];lap+=v;lap2+=v*v;n++}
+  const blur=lap2/n-(lap/n)**2; const issues=[];
+  if(bright<55)issues.push('الصورة مظلمة');else if(bright>225)issues.push('إضاءة زائدة');
+  if(blur<45)issues.push('الصورة غير واضحة (اهتزاز)');
+  if(Math.min(nw,nh)<640)issues.push('دقة منخفضة');
+  return {bright:Math.round(bright),blur:Math.round(blur),issues,ok:!issues.length};
+}
+async function addFiles(files,view){
+  const list=[...files].filter(f=>f.type.startsWith('image/'));if(!list.length)return;
+  busy(true,'جاري تجهيز الصور…');
+  try{
+    for(const f of list){
+      const p=await prepareFile(f);
+      const photo={id:uid(),view:view||'detail',src:p.src,w:p.w,h:p.h,quality:p.quality,damages:[],reviewed:false,ai:null,addedAt:Date.now()};
+      if(view&&!['detail','before','after'].includes(view)){const old=insp.photos.findIndex(x=>x.view===view);if(old>=0)insp.photos.splice(old,1,photo);else insp.photos.push(photo)}else insp.photos.push(photo);
+      if(!curPhoto&&!['before','after','vin'].includes(photo.view))curPhoto=photo.id;
+    }
+    persist();
+  }catch(e){toast('تعذر قراءة إحدى الصور',true)}
+  busy(false);render();
+  const bad=list.length===1&&insp.photos.at(-1)?.quality?.issues;
+  if(bad&&bad.length)toast('تنبيه: '+bad.join('، ')+'. يفضّل إعادة التصوير.',true);
+}
+let pendingView=null;
+function pick(view,camera=true){pendingView=view;const el=camera?$('#file-one'):$('#file-many');el.value='';el.click()}
+$('#file-one').onchange=e=>addFiles(e.target.files,pendingView);
+$('#file-many').onchange=e=>addFiles(e.target.files,pendingView);
+
+/* ---------- AI ---------- */
+async function callAI(mode,images){
+  if(!settings.pin){ const ok=await askPin(); if(!ok) throw new Error('أدخل رمز الدخول من الإعدادات.'); }
+  let r;
+  try{ r=await fetch('api/analyze.php',{method:'POST',headers:{'Content-Type':'application/json','X-Ishaq-Pin':settings.pin},body:JSON.stringify({mode,images})}); }
+  catch(e){ throw new Error('تعذر الوصول لخدمة التحليل. تأكد من الاتصال بالإنترنت.'); }
+  let j={}; try{ j=await r.json(); }catch(e){ throw new Error('خدمة التحليل غير متاحة على هذا الرابط.'); }
+  if(r.status===401){settings.pin='';saveSettings();}
+  if(!r.ok) throw new Error(j.error||'تعذر التحليل.');
+  return j;
+}
+async function askPin(){
+  const r=await modal({title:'رمز دخول التحليل',body:`<div class="field"><label for="pin-in">أدخل رمز الموظفين لتفعيل التحليل بالذكاء الاصطناعي</label><input id="pin-in" class="inp num" type="password" inputmode="numeric" autocomplete="off"></div>`,actions:[{id:'ok',label:'متابعة',cls:'primary',value:s=>{const v=s.querySelector('#pin-in').value.trim();if(!v)return false;settings.pin=v;saveSettings()}},{id:'no',label:'إلغاء',cls:'ghost'}]});
+  return r==='ok';
+}
+const iou=(a,b)=>{const x0=Math.max(a.x0,b.x0),y0=Math.max(a.y0,b.y0),x1=Math.min(a.x1,b.x1),y1=Math.min(a.y1,b.y1);const i=Math.max(0,x1-x0)*Math.max(0,y1-y0);const u=(a.x1-a.x0)*(a.y1-a.y0)+(b.x1-b.x0)*(b.y1-b.y0)-i;return u>0?i/u:0};
+async function analyze(photos){
+  photos=photos.filter(p=>!['before','after','vin'].includes(p.view));
+  if(!photos.length){toast('أضف صور السيارة أولاً',true);return}
+  const flagged=photos.filter(p=>p.quality&&!p.quality.ok).length;
+  if(!(await confirmBox('تحليل بالذكاء الاصطناعي',`سيتم إرسال ${arNum(photos.length)} صورة لخدمة Claude لاقتراح الأضرار الظاهرة${flagged?`، منها ${arNum(flagged)} بجودة ضعيفة قد تقلل الدقة`:''}. الاقتراحات تحتاج مراجعتك قبل الاعتماد.`)))return;
+  let added=0;
+  try{
+    for(let i=0;i<photos.length;i+=6){
+      const batch=photos.slice(i,i+6);
+      busy(true,`جاري التحليل… ${arNum(Math.min(i+6,photos.length))} من ${arNum(photos.length)}`);
+      const res=await callAI('damage',batch.map(p=>p.src));
+      insp.aiModel=res.model||insp.aiModel;
+      if(res.summary)insp.summary=(insp.summary&&i>0?insp.summary+'\n':'')+res.summary;
+      for(const im of (res.images||[])){
+        const p=batch[im.index];if(!p)continue;
+        p.ai={view:im.view,usable:im.usable,note:im.quality_note||''};
+        for(const d of (im.damages||[])){
+          if(!Array.isArray(d.bbox)||d.bbox.length!==4)continue;
+          let [x0,y0,x1,y1]=d.bbox.map(v=>clamp(v/10));if(x1<x0)[x0,x1]=[x1,x0];if(y1<y0)[y0,y1]=[y1,y0];
+          if(x1-x0<.8||y1-y0<.8)continue;
+          const nd={id:uid(),kind:KINDS[d.kind]?d.kind:'other',panel:PANELS[d.panel]?d.panel:'unknown',severity:SEV[d.severity]?d.severity:'light',size:SIZE[d.size]?d.size:'small',pdr:PDR[d.pdr]?d.pdr:'inspection',paintIntact:d.paint_intact!==false,x0,y0,x1,y1,conf:Math.round((+d.confidence||0)*100),note:d.note||'',source:'ai'};
+          if(p.damages.some(o=>o.kind===nd.kind&&iou(o,nd)>.55))continue;
+          p.damages.push(nd);added++;
+        }
+      }
+    }
+    persist();toast(added?`أضيفت ${arNum(added)} علامة. راجعها وعدّلها قبل الاعتماد.`:'لم يجد التحليل أضراراً واضحة. افحص الصور يدوياً.');
+  }catch(e){toast(e.message,true)}
+  busy(false);render();
+}
+async function readVin(){
+  pendingView='vin';const el=$('#file-one');el.value='';
+  el.onchange=async e=>{ el.onchange=ev=>addFiles(ev.target.files,pendingView);
+    const f=e.target.files[0];if(!f)return;busy(true,'جاري قراءة رقم الهيكل…');
+    try{const p=await prepareFile(f);const r=await callAI('vin',[p.src]);
+      if(r.vin&&r.vin.length>=11){insp.vehicle.vin=r.vin.toUpperCase();persist();toast('تمت قراءة رقم الهيكل. تأكد منه.')}else toast('لم أتمكن من قراءة الرقم بوضوح. اكتبه يدوياً.',true);
+    }catch(err){toast(err.message,true)}
+    busy(false);render();
+  };
+  el.click();
+}
+
+/* ---------- estimate ---------- */
+function estimate(){
+  let total=0,lines=[],conventional=0;
+  for(const d of allDamages()){
+    if(d.pdr==='unlikely'||d.kind==='crack'){conventional++;continue}
+    const base=(settings.prices[d.kind]||DEFAULT_PRICES.other)[d.size]||0;const v=Math.round(base*(SEV_FACTOR[d.severity]||1)/5)*5;total+=v;lines.push({d,v});
+  }
+  return {total,lines,conventional};
+}
+
+/* ---------- render: shell ---------- */
+function render(){
+  $('#ref-top').textContent=insp.ref;
+  const pill=$('#status-pill');pill.textContent=insp.status==='final'?'معتمد':'مسودة';pill.className='pill '+insp.status;
+  const idx=STEPS.findIndex(s=>s[0]===step);
+  $('#steps').innerHTML=STEPS.map(([id,l],i)=>`<button class="step ${i<idx?'done':''}" data-step="${id}" ${id===step?'aria-current="step"':''}><span class="n">${i<idx?ICON.ok.replace('<svg','<svg width="14" height="14"'):i+1}</span><span class="t">${l}</span></button>`).join('');
+  ({car:renderCar,photos:renderPhotos,damage:renderDamage,report:renderReport})[step]();
+  renderFoot();
+}
+function go(s){step=s;drawMode=false;render();window.scrollTo({top:0,behavior:'smooth'})}
+$('#steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(b.dataset.step)};
+function renderFoot(){
+  const i=STEPS.findIndex(s=>s[0]===step);const req=VIEWS.filter(v=>v.req);const have=req.filter(v=>insp.photos.some(p=>p.view===v.id)).length;
+  const dm=allDamages().length;
+  const msg={car:'أدخل بيانات السيارة ثم انتقل للتصوير',photos:`الجهات المطلوبة: ${arNum(have)} من ${arNum(req.length)}`,damage:`${arNum(dm)} ضرر مسجّل · ${arNum(mainPhotos().filter(p=>p.reviewed).length)} صورة مراجَعة`,report:insp.status==='final'?'التقرير معتمد':'راجع التقرير ثم اعتمده'}[step];
+  $('#footbar').innerHTML=`${i>0?`<button class="btn" data-go="${STEPS[i-1][0]}">${ICON.prev}السابق</button>`:''}<span class="msg">${esc(msg)}</span><span class="sp"></span>${i<STEPS.length-1?`<button class="btn primary" data-go="${STEPS[i+1][0]}">التالي: ${STEPS[i+1][1]}${ICON.next}</button>`:`<button class="btn primary" id="btn-final" ${insp.status==='final'?'disabled':''}>${ICON.ok}اعتماد التقرير</button>`}`;
+}
+$('#footbar').onclick=async e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);if(e.target.closest('#btn-final'))finalize()};
+
+/* ---------- step 1: car ---------- */
+function renderCar(){
+  const v=insp.vehicle,c=insp.customer;
+  const f=(id,label,val,extra='')=>`<div class="field"><label for="${id}">${label}</label><input class="inp" id="${id}" value="${esc(val)}" ${extra}></div>`;
+  $('#main').innerHTML=`
+  <div class="page-h"><div><h1>بيانات السيارة والعميل</h1><p>تظهر هذه البيانات في رأس التقرير. كلها اختيارية ما عدا ما تحتاجه للتعرّف على السيارة.</p></div></div>
+  <div class="grid2">
+    <section class="card"><div class="card-h"><h2>السيارة</h2></div><div class="card-b grid2" style="gap:14px">
+      ${f('v-make','الشركة المصنّعة',v.make,'placeholder="تويوتا" list="makes"')}
+      ${f('v-model','الطراز',v.model,'placeholder="كامري"')}
+      ${f('v-year','سنة الصنع',v.year,'inputmode="numeric" placeholder="2024" class="inp num"')}
+      ${f('v-color','اللون',v.color,'placeholder="أبيض لؤلؤي"')}
+      ${f('v-plate','رقم اللوحة',v.plate,'placeholder="أ ب ج ١٢٣٤"')}
+      ${f('v-mileage','العداد (كم)',v.mileage,'inputmode="numeric" class="inp num"')}
+      <div class="field" style="grid-column:1/-1"><label for="v-vin">رقم الهيكل VIN</label><div class="inp-row"><input class="inp num" id="v-vin" maxlength="17" value="${esc(v.vin)}" placeholder="17 خانة" style="text-transform:uppercase"><button class="btn" id="btn-vin">${ICON.scan}مسح بالكاميرا</button></div><span class="hint">صوّر لوحة الرقم عند الزجاج الأمامي أو باب السائق، والذكاء الاصطناعي يقرأه.</span></div>
+    </div></section>
+    <section class="card"><div class="card-h"><h2>العميل والفاحص</h2></div><div class="card-b" style="display:grid;gap:14px">
+      ${f('c-name','اسم العميل',c.name)}
+      ${f('c-phone','جوال العميل',c.phone,'inputmode="tel" placeholder="05xxxxxxxx" class="inp num"')}
+      ${f('reviewer','اسم الفاحص',insp.reviewer)}
+      <div class="field"><label for="note">ملاحظات الاستلام</label><textarea class="inp" id="note" placeholder="مثال: العميل يذكر أن الطعجة من مواقف المول">${esc(insp.note)}</textarea></div>
+    </div></section>
+  </div>
+  <datalist id="makes">${['تويوتا','لكزس','هيونداي','كيا','نيسان','فورد','شفروليه','جي إم سي','مرسيدس','بي إم دبليو','أودي','هوندا','مازدا','جيلي','شانجان','إم جي','لاند روفر','بورشه','تسلا'].map(m=>`<option value="${m}">`).join('')}</datalist>`;
+  const bind=(id,obj,key,up)=>{const el=$('#'+id);el.oninput=()=>{obj[key]=up?el.value.toUpperCase():el.value;persist()}};
+  bind('v-make',v,'make');bind('v-model',v,'model');bind('v-year',v,'year');bind('v-color',v,'color');bind('v-plate',v,'plate');bind('v-mileage',v,'mileage');bind('v-vin',v,'vin',true);
+  bind('c-name',c,'name');bind('c-phone',c,'phone');bind('reviewer',insp,'reviewer');bind('note',insp,'note');
+  $('#btn-vin').onclick=readVin;
+}
+
+/* ---------- step 2: photos ---------- */
+function renderPhotos(){
+  const req=VIEWS.filter(v=>v.req),have=req.filter(v=>insp.photos.some(p=>p.view===v.id)).length;
+  const slot=(v)=>{const p=insp.photos.find(x=>x.view===v.id);
+    if(p)return `<div class="slot filled" role="button" tabindex="0" data-view="${v.id}" aria-label="${v.label}: تم التصوير، اضغط لإعادة التصوير"><img src="${p.src}" alt=""><div class="cap"><span>${v.label}</span>${p.quality.ok?`<span class="q ok">${ICON.ok.replace('<svg','<svg width="10" height="10"')} واضحة</span>`:`<span class="q warn" title="${esc(p.quality.issues.join('، '))}">تحتاج مراجعة</span>`}</div><button class="x" data-del="${p.id}" aria-label="حذف صورة ${v.label}">${ICON.x}</button></div>`;
+    return `<div class="slot ${v.req?'req':''}" role="button" tabindex="0" data-view="${v.id}">${silFor(v.id)}<b>${v.label}</b><small>${v.hint}</small></div>`};
+  const extras=(view,label)=>{const ps=photosOf(p=>p.view===view);return `<div class="slots">${ps.map(p=>`<div class="slot filled"><img src="${p.src}" alt="${label}"><div class="cap"><span>${label}</span>${p.quality.ok?'':`<span class="q warn">تحتاج مراجعة</span>`}</div><button class="x" data-del="${p.id}" aria-label="حذف">${ICON.x}</button></div>`).join('')}<div class="slot" role="button" tabindex="0" data-view="${view}" data-multi="1">${ICON.cam.replace('<svg','<svg class="sil" style="width:34px"')}<b>إضافة ${label}</b><small>تقدر تختار أكثر من صورة</small></div></div>`};
+  $('#main').innerHTML=`
+  <div class="page-h"><div><h1>تصوير السيارة</h1><p>صوّر الجهات الأربع المطلوبة على الأقل، وأضف الزوايا ولقطات قريبة لكل ضرر.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="btn-bulk">${ICON.up}رفع صور من الجهاز</button></div></div>
+  <section class="card" style="margin-bottom:18px"><div class="card-b cover"><b>تغطية الجهات</b><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${req.length}" aria-valuenow="${have}"><i style="width:${have/req.length*100}%"></i></div><span class="num">${have}/${req.length}</span><span class="badge ${have===req.length?'b-ok':'b-warn'}">${have===req.length?'التغطية مكتملة':'ناقص: '+req.filter(v=>!insp.photos.some(p=>p.view===v.id)).map(v=>v.label).join('، ')}</span></div></section>
+  <section class="card" style="margin-bottom:18px"><div class="card-h"><h2>جولة حول السيارة</h2><span class="hint">اضغط على أي خانة لتصويرها</span></div><div class="card-b"><div class="slots">${VIEWS.map(slot).join('')}</div></div></section>
+  <div class="grid2" style="margin-bottom:18px">
+   <section class="card"><div class="card-h"><h2>لقطات قريبة للأضرار</h2></div><div class="card-b">${extras('detail','لقطة قريبة')}</div></section>
+   <section class="card"><div class="card-h"><h2>قبل وبعد الإصلاح</h2></div><div class="card-b"><div class="grid2" style="gap:12px"><div><div class="hint" style="margin-bottom:6px">قبل</div>${extras('before','قبل')}</div><div><div class="hint" style="margin-bottom:6px">بعد</div>${extras('after','بعد')}</div></div></div></section>
+  </div>
+  <section class="card"><div class="card-h"><h2>نصائح لصور تكشف الطعجات</h2></div><div class="card-b"><ul class="tips">
+   <li>${ICON.sun}<span><b>الظل أفضل من الشمس</b>الشمس المباشرة تخفي الطعجات وتصنع انعكاسات.</span></li>
+   <li>${ICON.bulb}<span><b>استخدم لوح الإضاءة</b>انعكاس الخطوط على البوية يكشف أصغر طعجة.</span></li>
+   <li>${ICON.cam}<span><b>صوّر بزاوية مائلة</b>للقطة القريبة، ميل ٣٠° يبيّن عمق الطعجة.</span></li>
+   <li>${ICON.scan}<span><b>السيارة كاملة في الإطار</b>للجهات الأربع، خلّ مسافة مترين تقريباً.</span></li>
+  </ul></div></section>`;
+  $('#main').onclick=async e=>{
+    const del=e.target.closest('[data-del]');if(del){e.stopPropagation();if(await confirmBox('حذف الصورة','سيتم حذف الصورة وأي أضرار مسجّلة عليها.',true)){insp.photos=insp.photos.filter(p=>p.id!==del.dataset.del);if(curPhoto===del.dataset.del)curPhoto=mainPhotos()[0]?.id||null;persist();render()}return}
+    const s=e.target.closest('[data-view]');if(s)pick(s.dataset.view,!s.dataset.multi);
+    if(e.target.closest('#btn-bulk'))pick('detail',false);
+  };
+  $('#main').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();pick(e.target.dataset.view,!e.target.dataset.multi)}};
+}
+
+/* ---------- car map ---------- */
+const MAP=[
+ ['front_bumper','rect',{x:44,y:8,width:112,height:22,rx:11}],
+ ['headlight_l','rect',{x:40,y:30,width:26,height:10,rx:4}],['headlight_r','rect',{x:134,y:30,width:26,height:10,rx:4}],
+ ['hood','rect',{x:46,y:42,width:108,height:80,rx:10}],
+ ['windshield','rect',{x:50,y:124,width:100,height:34,rx:8,glass:1}],
+ ['roof','rect',{x:52,y:160,width:96,height:108,rx:8}],
+ ['rear_glass','rect',{x:52,y:270,width:96,height:28,rx:8,glass:1}],
+ ['trunk','rect',{x:48,y:300,width:104,height:64,rx:10}],
+ ['taillight_l','rect',{x:40,y:366,width:26,height:10,rx:4}],['taillight_r','rect',{x:134,y:366,width:26,height:10,rx:4}],
+ ['rear_bumper','rect',{x:44,y:378,width:112,height:22,rx:11}],
+ ['fl_fender','rect',{x:18,y:42,width:26,height:80,rx:8}],['fr_fender','rect',{x:156,y:42,width:26,height:80,rx:8}],
+ ['fl_door','rect',{x:18,y:124,width:26,height:78,rx:6}],['fr_door','rect',{x:156,y:124,width:26,height:78,rx:6}],
+ ['rl_door','rect',{x:18,y:204,width:26,height:74,rx:6}],['rr_door','rect',{x:156,y:204,width:26,height:74,rx:6}],
+ ['rl_quarter','rect',{x:18,y:280,width:26,height:84,rx:8}],['rr_quarter','rect',{x:156,y:280,width:26,height:84,rx:8}],
+ ['mirror_l','rect',{x:4,y:126,width:14,height:12,rx:4}],['mirror_r','rect',{x:182,y:126,width:14,height:12,rx:4}],
+];
+function panelStats(){const st={};for(const d of allDamages()){const s=st[d.panel]||(st[d.panel]={n:0,sev:0});s.n++;s.sev=Math.max(s.sev,SEV_RANK[d.severity]||1)}return st}
+function carMapSVG(opts={}){
+  const st=panelStats();
+  const shapes=MAP.map(([id,,a])=>{const s=st[id];const cls=['p',a.glass&&!s?'glass':'',s?'s'+s.sev:'',opts.sel===id?'on':''].join(' ');
+    const attrs=Object.entries(a).filter(([k])=>k!=='glass').map(([k,v])=>`${k}="${v}"`).join(' ');
+    const label=s?`<text x="${a.x+a.width/2}" y="${a.y+a.height/2+3.5}" text-anchor="middle">${s.n}</text>`:'';
+    return `<g><rect class="${cls}" ${attrs} data-panel="${id}" ${opts.interactive?`tabindex="0" role="button"`:''} aria-label="${PANELS[id]}${s?': '+s.n+' ضرر':''}"><title>${PANELS[id]}${s?' · '+s.n:''}</title></rect>${label}</g>`}).join('');
+  return `<svg viewBox="0 0 200 410" role="img" aria-label="خريطة قطع السيارة من الأعلى"><text x="100" y="5" text-anchor="middle" style="font-size:7px;fill:var(--faint)">الأمام</text>${shapes}</svg>`;
+}
+const legendHTML=`<div class="legend"><span><i style="background:#f6d9a4"></i>خفيف</span><span><i style="background:#f2b48f"></i>متوسط</span><span><i style="background:#e58b8f"></i>شديد</span></div>`;
+
+/* ---------- step 3: damage ---------- */
+function renderDamage(){
+  const photos=mainPhotos();
+  if(!photos.length){$('#main').innerHTML=`<div class="card"><div class="empty">${ICON.cam}<h2 style="font:700 18px var(--f-display);margin:0 0 6px">ما فيه صور للمراجعة</h2><p>ارجع لخطوة التصوير وأضف صور السيارة.</p><button class="btn primary" data-go="photos">الذهاب للتصوير</button></div></div>`;$('#main').onclick=e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)};return}
+  if(!photoById(curPhoto)||['before','after','vin'].includes(photoById(curPhoto).view))curPhoto=photos[0].id;
+  const p=photoById(curPhoto);const all=allDamages();
+  const list=all.filter(d=>!mapFilter||d.panel===mapFilter);
+  const est=estimate();
+  $('#main').innerHTML=`
+  <div class="page-h"><div><h1>مراجعة الأضرار</h1><p>شغّل التحليل أو ارسم مربعاً حول كل ضرر، ثم عدّل نوعه وشدته واعتمد الصورة.</p></div>
+   <button class="btn dark" id="btn-ai-all">${ICON.ai}تحليل كل الصور بالذكاء الاصطناعي</button></div>
+  <div class="stats">
+   <div class="stat"><small>إجمالي الأضرار</small><b class="num">${all.length}</b></div>
+   <div class="stat"><small>مناسبة لـ PDR</small><b class="num" style="color:var(--ok)">${all.filter(d=>d.pdr==='possible').length}</b></div>
+   <div class="stat"><small>تحتاج معاينة</small><b class="num" style="color:var(--warn)">${all.filter(d=>d.pdr==='inspection').length}</b></div>
+   <div class="stat"><small>صور مراجَعة</small><b class="num">${photos.filter(x=>x.reviewed).length}/${photos.length}</b></div>
+  </div>
+  <div class="ws">
+   <section class="card" style="overflow:hidden">
+    <div class="strip" role="tablist" aria-label="صور السيارة">${photos.map(x=>`<button class="thumb" role="tab" data-photo="${x.id}" aria-current="${x.id===curPhoto}" aria-label="${VIEW_LABEL[x.view]||''}"><img src="${x.src}" alt=""><span class="c">${x.damages.length}</span>${x.reviewed?`<span class="rv">${ICON.ok}</span>`:''}</button>`).join('')}</div>
+    <div class="toolbar">
+     <b>${esc(VIEW_LABEL[p.view]||'صورة')}</b>
+     ${p.quality&&!p.quality.ok?`<span class="badge b-warn" title="${esc(p.quality.issues.join('، '))}">${esc(p.quality.issues[0])}</span>`:''}
+     ${p.ai&&p.ai.usable===false?`<span class="badge b-bad">${esc(p.ai.note||'غير صالحة للتحليل')}</span>`:''}
+     <span class="sp"></span>
+     <div class="seg"><button aria-pressed="${!drawMode}" id="mode-sel">تحديد</button><button aria-pressed="${drawMode}" id="mode-draw">${ICON.box.replace('<svg','<svg width="15" height="15" style="vertical-align:-3px"')} رسم ضرر</button></div>
+     <button class="btn sm" id="btn-ai-one">${ICON.ai}تحليل الصورة</button>
+     <button class="btn sm ${p.reviewed?'':'primary'}" id="btn-rev">${ICON.ok}${p.reviewed?'مراجَعة':'اعتماد الصورة'}</button>
+    </div>
+    <div class="stage-wrap"><div class="stage ${drawMode?'drawing':''}" id="stage"><img src="${p.src}" alt="${esc(VIEW_LABEL[p.view]||'')}" draggable="false">${boxesHTML(p,true)}</div></div>
+   </section>
+   <aside style="display:grid;gap:18px">
+    <section class="card" id="editor">${editorHTML(p)}</section>
+    <section class="card"><div class="card-h"><h3>خريطة القطع</h3>${mapFilter?`<button class="btn sm ghost" id="clr-map">عرض الكل</button>`:''}</div><div class="card-b"><div class="carmap" id="carmap">${carMapSVG({interactive:true,sel:mapFilter})}</div>${legendHTML}</div></section>
+    <section class="card"><div class="card-h"><h3>كل الأضرار ${mapFilter?'· '+esc(PANELS[mapFilter]):''}</h3><span class="badge b-mute num">${list.length}</span></div>
+     ${list.length?`<ul class="dlist">${list.map(d=>{const n=all.indexOf(all.find(x=>x.id===d.id))+1;return `<li><button class="ditem" data-dmg="${d.id}" data-ph="${d.photo.id}" aria-current="${d.id===curDmg}"><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${n}</span><span><b>${KINDS[d.kind]} · ${PANELS[d.panel]}</b><small>${SEV[d.severity]} · ${SIZE[d.size]}${d.source==='ai'?` · اقتراح AI ${d.conf?d.conf+'%':''}`:''}</small></span><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></button></li>`}).join('')}</ul>`:`<div class="empty" style="padding:22px">لا توجد أضرار ${mapFilter?'على هذه القطعة':'مسجّلة بعد'}.</div>`}
+    </section>
+    <section class="card"><div class="card-h"><h3>التقدير الداخلي</h3><span class="badge b-mute">للورشة فقط</span></div><div class="card-b"><b style="font:800 22px var(--f-display)">${sar(est.total)}</b><div class="hint">تقديري حسب جدول الأسعار في الإعدادات${est.conventional?` · ${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية غير محسوب`:''}</div></div></section>
+   </aside>
+  </div>`;
+  bindDamage();renderFoot();
+}
+function boxesHTML(p,interactive){
+  const all=allDamages();
+  return p.damages.map(d=>{const n=all.findIndex(x=>x.id===d.id)+1;const sel=interactive&&d.id===curDmg;
+   return `<div class="box ${d.source==='ai'?'ai':''} ${sel?'sel':''}" data-box="${d.id}" style="--c:${SEV_COLOR[d.severity]};left:${d.x0}%;top:${d.y0}%;width:${d.x1-d.x0}%;height:${d.y1-d.y0}%"><span class="tag">${n} · ${KINDS[d.kind]}</span>${interactive?'<span class="h" data-handle="1"></span>':''}</div>`}).join('');
+}
+function editorHTML(p){
+  const d=p.damages.find(x=>x.id===curDmg);
+  if(!d)return `<div class="card-h"><h3>تفاصيل الضرر</h3></div><div class="card-b hint">اختر ضرراً من الصورة أو القائمة لتعديله، أو فعّل "رسم ضرر" وارسم مربعاً حول الطعجة.</div>`;
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+  return `<div class="card-h"><h3>تفاصيل الضرر</h3><span class="badge ${d.source==='ai'?'b-info':'b-mute'}">${d.source==='ai'?'اقتراح AI':'يدوي'}</span></div>
+  <div class="card-b ed">
+   <div class="row"><div class="field"><label for="d-kind">النوع</label><select class="inp" id="d-kind">${opt(KINDS,d.kind)}</select></div>
+   <div class="field"><label for="d-panel">القطعة</label><select class="inp" id="d-panel">${opt(PANELS,d.panel)}</select></div></div>
+   <div class="field"><label>الشدة</label><div class="seg" id="d-sev">${Object.entries(SEV).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===d.severity}">${l}</button>`).join('')}</div></div>
+   <div class="field"><label>الحجم</label><div class="seg" id="d-size">${Object.entries(SIZE).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===d.size}">${l}</button>`).join('')}</div></div>
+   <div class="field"><label>طريقة الإصلاح المقترحة</label><div class="seg" id="d-pdr">${Object.entries(PDR).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===d.pdr}">${l}</button>`).join('')}</div></div>
+   <div class="field"><label for="d-note">ملاحظة</label><textarea class="inp" id="d-note" style="min-height:64px">${esc(d.note)}</textarea></div>
+   <button class="btn" id="d-del" style="color:var(--bad)">${ICON.trash}حذف الضرر</button>
+  </div>`;
+}
+function bindDamage(){
+  const p=photoById(curPhoto),stage=$('#stage');
+  $('#main').onclick=async e=>{
+    const t=e.target;
+    const th=t.closest('[data-photo]');if(th){curPhoto=th.dataset.photo;curDmg=null;renderDamage();return}
+    const di=t.closest('[data-dmg]');if(di){curPhoto=di.dataset.ph;curDmg=di.dataset.dmg;drawMode=false;renderDamage();$('#stage')?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+    const pn=t.closest('[data-panel]');if(pn){mapFilter=mapFilter===pn.dataset.panel?null:pn.dataset.panel;if(curDmg){const d=p.damages.find(x=>x.id===curDmg);if(d&&mapFilter){d.panel=mapFilter;persist()}}renderDamage();return}
+    if(t.closest('#clr-map')){mapFilter=null;renderDamage();return}
+    if(t.closest('#mode-sel')){drawMode=false;renderDamage();return}
+    if(t.closest('#mode-draw')){drawMode=true;curDmg=null;renderDamage();return}
+    if(t.closest('#btn-ai-all')){analyze(mainPhotos());return}
+    if(t.closest('#btn-ai-one')){analyze([p]);return}
+    if(t.closest('#btn-rev')){p.reviewed=!p.reviewed;persist();if(p.reviewed){const nx=mainPhotos().find(x=>!x.reviewed);toast(nx?'تم اعتماد الصورة. الصورة التالية جاهزة.':'تمت مراجعة كل الصور.');if(nx){curPhoto=nx.id;curDmg=null}}renderDamage();return}
+    if(t.closest('#d-del')){p.damages=p.damages.filter(x=>x.id!==curDmg);curDmg=null;persist();renderDamage();return}
+    const sg=t.closest('#d-sev [data-v],#d-size [data-v],#d-pdr [data-v]');if(sg){const d=p.damages.find(x=>x.id===curDmg);const key={'d-sev':'severity','d-size':'size','d-pdr':'pdr'}[sg.parentElement.id];d[key]=sg.dataset.v;d.source=d.source==='ai'?'ai-edited':d.source;persist();renderDamage();return}
+  };
+  const ed=$('#editor');
+  ed.onchange=e=>{const d=p.damages.find(x=>x.id===curDmg);if(!d)return;if(e.target.id==='d-kind')d.kind=e.target.value;if(e.target.id==='d-panel')d.panel=e.target.value;persist();renderDamage()};
+  ed.oninput=e=>{if(e.target.id==='d-note'){const d=p.damages.find(x=>x.id===curDmg);if(d){d.note=e.target.value;persist()}}};
+  $('#carmap').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.panel){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+  // drawing / moving / resizing
+  let st=null;
+  const pt=e=>{const r=stage.querySelector('img').getBoundingClientRect();return {x:clamp((e.clientX-r.left)/r.width*100),y:clamp((e.clientY-r.top)/r.height*100)}};
+  stage.onpointerdown=e=>{
+    const a=pt(e);const bx=e.target.closest('[data-box]');
+    if(!drawMode&&bx){const d=p.damages.find(x=>x.id===bx.dataset.box);curDmg=d.id;st={mode:e.target.dataset.handle?'resize':'move',d,a,o:{...d}};stage.setPointerCapture(e.pointerId);
+      stage.querySelectorAll('.box').forEach(b=>b.classList.toggle('sel',b.dataset.box===d.id));$('#editor').innerHTML=editorHTML(p);return}
+    if(!drawMode){if(curDmg){curDmg=null;renderDamage()}return}
+    st={mode:'draw',a};const tmp=document.createElement('div');tmp.className='box temp';tmp.id='tmpbox';stage.appendChild(tmp);stage.setPointerCapture(e.pointerId);
+  };
+  stage.onpointermove=e=>{if(!st)return;const b=pt(e);
+    if(st.mode==='draw'){const t=$('#tmpbox');const x0=Math.min(st.a.x,b.x),y0=Math.min(st.a.y,b.y);Object.assign(t.style,{left:x0+'%',top:y0+'%',width:Math.abs(b.x-st.a.x)+'%',height:Math.abs(b.y-st.a.y)+'%'});return}
+    const d=st.d,o=st.o,dx=b.x-st.a.x,dy=b.y-st.a.y;
+    if(st.mode==='move'){const w=o.x1-o.x0,h=o.y1-o.y0;d.x0=clamp(o.x0+dx,0,100-w);d.y0=clamp(o.y0+dy,0,100-h);d.x1=d.x0+w;d.y1=d.y0+h}
+    else{d.x1=clamp(Math.max(o.x0+1.5,o.x1+dx));d.y1=clamp(Math.max(o.y0+1.5,o.y1+dy))}
+    const el=stage.querySelector(`[data-box="${d.id}"]`);Object.assign(el.style,{left:d.x0+'%',top:d.y0+'%',width:(d.x1-d.x0)+'%',height:(d.y1-d.y0)+'%'});st.moved=true;
+  };
+  stage.onpointerup=e=>{if(!st)return;const b=pt(e);
+    if(st.mode==='draw'){$('#tmpbox')?.remove();const x0=Math.min(st.a.x,b.x),y0=Math.min(st.a.y,b.y),x1=Math.max(st.a.x,b.x),y1=Math.max(st.a.y,b.y);
+      if(x1-x0>1.2&&y1-y0>1.2){const guess=mapFilter||guessPanel(p.view);const d={id:uid(),kind:'dent',panel:guess,severity:'light',size:'small',pdr:'possible',paintIntact:true,x0,y0,x1,y1,conf:0,note:'',source:'manual'};p.damages.push(d);curDmg=d.id;drawMode=false;persist();st=null;renderDamage();toast('أضيف الضرر. حدّد نوعه وشدته من اللوحة الجانبية.');return}}
+    else if(st.moved){if(st.d.source==='ai')st.d.source='ai-edited';persist()}
+    st=null;
+  };
+}
+function guessPanel(view){return {front:'front_bumper',back:'rear_bumper',left:'fl_door',right:'fr_door',front_left:'fl_fender',front_right:'fr_fender',rear_left:'rl_quarter',rear_right:'rr_quarter',roof:'roof'}[view]||'unknown'}
+
+/* ---------- step 4: report ---------- */
+function renderReport(){
+  const v=insp.vehicle,c=insp.customer,all=allDamages(),est=estimate();
+  const pdrN=all.filter(d=>d.pdr==='possible').length;
+  const photos=mainPhotos().filter(p=>p.damages.length||VIEWS.some(x=>x.req&&x.id===p.view));
+  const before=photosOf(p=>p.view==='before'),after=photosOf(p=>p.view==='after');
+  const kv=(l,val)=>`<div><small>${l}</small><b>${esc(val)||'—'}</b></div>`;
+  const autoSum=all.length?`تم رصد ${arNum(all.length)} ${all.length===1?'ضرر':'أضرار'} على ${arNum(new Set(all.map(d=>d.panel)).size)} قطعة، منها ${arNum(pdrN)} مناسبة مبدئياً للإصلاح بدون رش (PDR).`:'لم تُرصد أضرار ظاهرة في الصور المرفقة.';
+  $('#main').innerHTML=`
+  <div class="page-h"><div><h1>تقرير الفحص</h1><p>راجع التقرير وعدّل الملخص، ثم اطبعه أو شاركه مع العميل.</p></div></div>
+  <div class="rep-tools no-print">
+   <button class="btn" id="r-print">${ICON.print}طباعة / PDF</button>
+   <button class="btn wa" id="r-wa">${ICON.wa}إرسال الملخص واتساب</button>
+   <label class="btn" style="gap:10px"><input type="checkbox" id="r-est" ${settings.showEstimate?'checked':''}> إظهار التقدير في التقرير</label>
+  </div>
+  <div class="card no-print" style="max-width:860px;margin:0 auto 16px"><div class="card-b field"><label for="r-sum">ملخص الفاحص (يظهر في التقرير)</label><textarea class="inp" id="r-sum" placeholder="${esc(autoSum)}">${esc(insp.summary)}</textarea><span class="hint">اتركه فارغاً لاستخدام الملخص التلقائي.</span></div></div>
+  <article class="report" id="report">
+   <div class="rp-head">
+    <div class="rp-brand"><img src="https://ishaq.com.sa/wp-content/themes/ishaq-pdr/assets/ishaq-logo-header.jpg" alt="إسحاق PDR"><div><h1>تقرير فحص أضرار السيارة</h1><small>شركة إسحاق المحترفة لإصلاح الصدمات · الرياض، حي القادسية</small></div></div>
+    <div class="rp-meta">رقم الفحص: <b class="num">${esc(insp.ref)}</b><br>التاريخ: <b>${fmtDate(insp.createdAt)}</b><br>الحالة: <b>${insp.status==='final'?'معتمد':'مسودة'}</b></div>
+   </div>
+   <h2>بيانات السيارة</h2>
+   <div class="kv">${kv('السيارة',[v.make,v.model].filter(Boolean).join(' '))}${kv('سنة الصنع',v.year)}${kv('اللون',v.color)}${kv('رقم اللوحة',v.plate)}${kv('رقم الهيكل',v.vin)}${kv('العداد',v.mileage?v.mileage+' كم':'')}${kv('العميل',c.name)}${kv('الجوال',c.phone)}${kv('الفاحص',insp.reviewer)}</div>
+   <h2>الخلاصة</h2>
+   <div class="rp-overview"><div class="carmap">${carMapSVG()}</div><div><div class="rp-sum">${esc(insp.summary||autoSum)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="badge b-mute">${arNum(all.length)} ضرر</span><span class="badge b-ok">${arNum(pdrN)} مناسب لـ PDR</span><span class="badge b-warn">${arNum(all.filter(d=>d.pdr==='inspection').length)} يحتاج معاينة</span><span class="badge b-bad">${arNum(all.filter(d=>d.pdr==='unlikely').length)} سمكرة تقليدية</span></div>${legendHTML.replace('class="legend"','class="legend" style="justify-content:flex-start;margin-top:10px"')}</div></div>
+   ${insp.note?`<h2>ملاحظات الاستلام</h2><p style="margin:0">${esc(insp.note)}</p>`:''}
+   <h2>تفاصيل الأضرار</h2>
+   ${all.length?`<table class="rtable"><thead><tr><th>#</th><th>القطعة</th><th>النوع</th><th>الشدة</th><th>الحجم</th><th>الإصلاح المقترح</th><th>ملاحظة</th></tr></thead><tbody>${all.map((d,i)=>`<tr><td class="num">${i+1}</td><td>${PANELS[d.panel]}</td><td>${KINDS[d.kind]}</td><td><span style="color:${SEV_COLOR[d.severity]};font-weight:700">●</span> ${SEV[d.severity]}</td><td>${SIZE[d.size]}</td><td><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></td><td>${esc(d.note)}</td></tr>`).join('')}</tbody></table>`:'<p>لا توجد أضرار مسجّلة.</p>'}
+   ${settings.showEstimate&&est.total?`<h2>التقدير المبدئي</h2><div class="rp-est">التكلفة التقديرية للإصلاح بدون رش: <b>${sar(est.total)}</b>${est.conventional?`<br>${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية ويُسعّر بعد المعاينة.`:''}<br><small>التقدير مبدئي من الصور، والسعر النهائي بعد الفحص في الورشة.</small></div>`:''}
+   <h2>صور الفحص</h2>
+   <div class="rp-photos">${photos.map(p=>`<figure class="rp-photo" style="margin:0"><div class="stage">${`<img src="${p.src}" alt="">`}${boxesHTML(p,false)}</div><figcaption><span>${esc(VIEW_LABEL[p.view]||'')}</span><span>${arNum(p.damages.length)} ضرر</span></figcaption></figure>`).join('')||'<p>لا توجد صور.</p>'}</div>
+   ${before.length||after.length?`<h2>قبل وبعد الإصلاح</h2><div class="rp-ba">${before.map((b,i)=>`<figure><img src="${b.src}" alt="قبل"><figcaption>قبل</figcaption></figure>${after[i]?`<figure><img src="${after[i].src}" alt="بعد"><figcaption>بعد</figcaption></figure>`:'<div></div>'}`).join('')}${after.slice(before.length).map(a=>`<div></div><figure><img src="${a.src}" alt="بعد"><figcaption>بعد</figcaption></figure>`).join('')}</div>`:''}
+   <div class="rp-sign"><div>توقيع الفاحص: ${esc(insp.reviewer)}</div><div>توقيع العميل</div></div>
+   <div class="rp-foot">هذا تقرير مبدئي مبني على الصور والفحص الظاهري. مناسبة الإصلاح بدون رش تتأكد بعد فحص السيارة تحت لوح الإضاءة في الورشة. الأضرار المقترحة بالذكاء الاصطناعي تمت مراجعتها من الفاحص.<br>إسحاق PDR · شارع وادي الريحان، حي القادسية، الرياض · واتساب <span class="num">0573950645</span> · ishaq.com.sa</div>
+  </article>`;
+  $('#r-sum').oninput=e=>{insp.summary=e.target.value;persist();$('.rp-sum').textContent=insp.summary||autoSum};
+  $('#r-est').onchange=e=>{settings.showEstimate=e.target.checked;saveSettings();renderReport()};
+  $('#r-print').onclick=()=>window.print();
+  $('#r-wa').onclick=()=>{
+    const lines=[`تقرير فحص إسحاق PDR · ${insp.ref}`,[v.make,v.model,v.year].filter(Boolean).join(' '),'',insp.summary||autoSum,'',...all.map((d,i)=>`${i+1}. ${PANELS[d.panel]}: ${KINDS[d.kind]} ${SEV[d.severity]} · ${PDR[d.pdr]}`)];
+    if(settings.showEstimate&&est.total)lines.push('',`التقدير المبدئي: ${sar(est.total)} (السعر النهائي بعد الفحص)`);
+    lines.push('','إسحاق PDR · حي القادسية، الرياض · ishaq.com.sa');
+    let ph=(c.phone||'').replace(/\D/g,'');if(ph.startsWith('05'))ph='966'+ph.slice(1);
+    window.open(`https://wa.me/${ph.length>=11?ph:''}?text=${encodeURIComponent(lines.join('\n'))}`,'_blank','noopener');
+  };
+}
+async function finalize(){
+  const un=mainPhotos().filter(p=>!p.reviewed).length;
+  if(!(await confirmBox('اعتماد التقرير',un?`فيه ${arNum(un)} صورة لم تُعتمد بعد. اعتماد التقرير يثبّته كنسخة نهائية. متابعة؟`:'سيتم تثبيت التقرير كنسخة نهائية. تقدر ترجع تعدّله من السجل.')))return;
+  insp.status='final';insp.finalizedAt=Date.now();persist();render();toast('تم اعتماد التقرير.');
+}
+
+/* ---------- history ---------- */
+async function openHistory(){
+  const list=dbReady?(await DB.all()).sort((a,b)=>b.updatedAt-a.updatedAt):[insp];
+  const s=document.createElement('div');s.className='scrim';
+  s.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="سجل الفحوص"><header><h2>سجل الفحوص</h2><button class="btn sm ghost" data-close aria-label="إغلاق">${ICON.x}</button></header>
+  <div class="body">
+   <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn sm" data-act="train">${ICON.dl}تصدير بيانات التدريب</button><button class="btn sm" data-act="backup">${ICON.dl}نسخة احتياطية</button><button class="btn sm" data-act="import">${ICON.up}استيراد</button></div>
+   ${list.map(x=>{const n=x.photos.reduce((a,p)=>a+p.damages.length,0);const th=x.photos.find(p=>!['before','after','vin'].includes(p.view));return `<div class="hist"><img src="${th?th.src:''}" alt=""><div class="t"><b>${esc([x.vehicle.make,x.vehicle.model].filter(Boolean).join(' ')||'سيارة بدون اسم')} · <span class="num">${esc(x.ref)}</span></b><small>${fmtDate(x.updatedAt)} · ${arNum(n)} ضرر · ${x.status==='final'?'معتمد':'مسودة'}</small></div><button class="btn sm" data-open="${x.id}">فتح</button>${x.id!==insp.id?`<button class="btn sm ghost" data-delh="${x.id}" aria-label="حذف">${ICON.trash}</button>`:''}</div>`}).join('')||'<div class="empty">لا توجد فحوص محفوظة.</div>'}
+  </div></div>`;
+  s.onclick=async e=>{
+    if(e.target===s||e.target.closest('[data-close]')){s.remove();return}
+    const o=e.target.closest('[data-open]');if(o){insp=await DB.get(o.dataset.open);curPhoto=null;curDmg=null;mapFilter=null;store.set('current',insp.id);s.remove();go('car');return}
+    const d=e.target.closest('[data-delh]');if(d){if(await confirmBox('حذف الفحص','سيتم حذف الفحص وصوره نهائياً من هذا الجهاز.',true)){await DB.del(d.dataset.delh);s.remove();openHistory()}return}
+    const a=e.target.closest('[data-act]');if(!a)return;
+    if(a.dataset.act==='backup')download(new Blob([JSON.stringify(await DB.all())],{type:'application/json'}),`ishaq-vision-backup-${new Date().toISOString().slice(0,10)}.json`);
+    if(a.dataset.act==='import')$('#file-import').click();
+    if(a.dataset.act==='train')exportTraining(await DB.all());
+  };
+  $('#layer').appendChild(s);
+}
+$('#file-import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const arr=JSON.parse(await f.text());let n=0;for(const x of (Array.isArray(arr)?arr:[arr])){if(x&&x.id&&Array.isArray(x.photos)){await DB.put(x);n++}}toast(`تم استيراد ${arNum(n)} فحص.`);document.querySelector('.scrim')?.remove();openHistory()}catch(err){toast('ملف غير صالح',true)}};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---------- training export (YOLO zip) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=t[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,c=CRC(data),sz=data.length;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);parts.push(new Uint8Array(h.buffer),nm,data);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint32(16,c,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function exportTraining(list){
+  const classes=Object.keys(KIND_EN);const files=[];let n=0,boxes=0;
+  for(const x of list)for(const p of x.photos){if(!p.reviewed||['before','after','vin'].includes(p.view))continue;
+    const name=`${x.ref}_${p.id}`;const b64=p.src.split(',')[1];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const split=(n%10===9)?'val':'train';
+    files.push({name:`images/${split}/${name}.jpg`,data:bin});
+    files.push({name:`labels/${split}/${name}.txt`,data:p.damages.map(d=>`${classes.indexOf(d.kind)} ${((d.x0+d.x1)/200).toFixed(6)} ${((d.y0+d.y1)/200).toFixed(6)} ${((d.x1-d.x0)/100).toFixed(6)} ${((d.y1-d.y0)/100).toFixed(6)}`).join('\n')});
+    n++;boxes+=p.damages.length}
+  if(!n){toast('ما فيه صور معتمدة للتصدير. اعتمد الصور من خطوة الأضرار أولاً.',true);return}
+  files.push({name:'data.yaml',data:`path: .\ntrain: images/train\nval: images/val\nnames:\n${classes.map((c,i)=>`  ${i}: ${c}`).join('\n')}\n`});
+  files.push({name:'README.txt',data:`Ishaq Vision training export\nimages: ${n}\nboxes: ${boxes}\nformat: YOLO (class cx cy w h, normalized)\nexported: ${new Date().toISOString()}\n`});
+  download(zip(files),`ishaq-vision-dataset-${new Date().toISOString().slice(0,10)}.zip`);
+  toast(`تم تصدير ${arNum(n)} صورة و${arNum(boxes)} علامة للتدريب.`);
+}
+
+/* ---------- settings ---------- */
+async function openSettings(){
+  const kinds=Object.keys(KINDS).filter(k=>k!=='crack');
+  const r=await modal({title:'الإعدادات',body:`
+   <div class="field"><label for="s-tech">اسم الفاحص الافتراضي</label><input class="inp" id="s-tech" value="${esc(settings.tech)}"></div>
+   <div class="field"><label for="s-pin">رمز دخول التحليل</label><input class="inp num" id="s-pin" type="password" value="${esc(settings.pin)}" autocomplete="off"><span class="hint">الرمز اللي حددته في ملف إعدادات الخادم.</span></div>
+   <div class="field"><label>جدول التقدير الداخلي (ريال، للشدة الخفيفة)</label>
+    <table class="ptable"><thead><tr><th>النوع</th><th>صغير</th><th>متوسط</th><th>كبير</th></tr></thead><tbody>${kinds.map(k=>`<tr><td>${KINDS[k]}</td>${['small','medium','large'].map(s=>`<td><input class="inp num" data-k="${k}" data-s="${s}" inputmode="numeric" value="${(settings.prices[k]||DEFAULT_PRICES[k])[s]}"></td>`).join('')}</tr>`).join('')}</tbody></table>
+    <span class="hint">الشدة المتوسطة ×١٫٣ والشديدة ×١٫٧. الكسور لا تُسعّر تلقائياً.</span></div>`,
+   actions:[{id:'save',label:'حفظ',cls:'primary',value:s=>{settings.tech=s.querySelector('#s-tech').value.trim();settings.pin=s.querySelector('#s-pin').value.trim();const pr=JSON.parse(JSON.stringify(settings.prices));s.querySelectorAll('[data-k]').forEach(i=>{(pr[i.dataset.k]||(pr[i.dataset.k]={}))[i.dataset.s]=Math.max(0,+i.value||0)});settings.prices=pr;saveSettings()}},{id:'no',label:'إلغاء',cls:'ghost'}]});
+  if(r==='save'){toast('تم حفظ الإعدادات.');render()}
+}
+
+/* ---------- top bar ---------- */
+$('#btn-theme').onclick=()=>{const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';store.set('theme',d?'light':'dark');try{localStorage.setItem('iv-theme',d?'light':'dark')}catch(e){}};
+$('#btn-hist').onclick=openHistory;
+$('#btn-settings').onclick=openSettings;
+$('#btn-new').onclick=async()=>{if(insp.photos.length&&!(await confirmBox('فحص جديد','الفحص الحالي محفوظ في السجل. تبدأ فحصاً جديداً؟')))return;insp=newInspection();curPhoto=null;curDmg=null;mapFilter=null;store.set('current',insp.id);persist();go('car')};
+$('#home-link').onclick=e=>{e.preventDefault();go('car')};
+document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('input,textarea,select'))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&curDmg){const p=photoById(curPhoto);p.damages=p.damages.filter(x=>x.id!==curDmg);curDmg=null;persist();renderDamage()}
+  if(e.key==='d'||e.key==='ي'){drawMode=!drawMode;renderDamage()}
+  if(e.key==='Escape'&&(drawMode||curDmg)){drawMode=false;curDmg=null;renderDamage()}});
+
+/* ---------- boot ---------- */
+(async()=>{
+  try{await DB.open();dbReady=true}catch(e){dbReady=false}
+  const cur=store.get('current',null);
+  if(dbReady&&cur)insp=await DB.get(cur).catch(()=>null);
+  if(!insp&&!dbReady)insp=store.get('fallback',null);
+  if(!insp){insp=newInspection();store.set('current',insp.id);persist()}
+  if(insp.photos.length)step=insp.photos.some(p=>p.damages.length)?'damage':'photos';
+  render();
+})();
+</script>
+</body>
+</html>
