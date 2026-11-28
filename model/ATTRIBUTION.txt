@@ -1,0 +1,4 @@
+Ishaq Vision model v0
+Base model: Ultralytics YOLOv8n (AGPL-3.0), internal use.
+Training data: iLujaina/car-damage (MIT License), 279 annotated images.
+Runtime: onnxruntime-web 1.22.0 (MIT License).

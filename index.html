@@ -454,6 +454,8 @@ const iou=(a,b)=>{const x0=Math.max(a.x0,b.x0),y0=Math.max(a.y0,b.y0),x1=Math.mi
 async function analyze(photos){
   photos=photos.filter(p=>!['before','after','vin'].includes(p.view));
   if(!photos.length){toast('أضف صور السيارة أولاً',true);return}
+  if(localModel&&!aiOn){return analyzeLocal(photos)}
+  if(localModel&&aiOn){const ch=await modal({title:'طريقة التحليل',body:'<p style="margin:0">اختر طريقة التحليل:</p>',actions:[{id:'local',label:'نموذج إسحاق (مجاني)',cls:'primary'},{id:'cloud',label:'Claude (أدق، مدفوع)',cls:'dark'},{id:'no',label:'إلغاء',cls:'ghost'}]});if(ch==='local')return analyzeLocal(photos);if(ch!=='cloud')return}
   const flagged=photos.filter(p=>p.quality&&!p.quality.ok).length;
   if(!(await confirmBox('تحليل بالذكاء الاصطناعي',`سيتم إرسال ${arNum(photos.length)} صورة لخدمة Claude لاقتراح الأضرار الظاهرة${flagged?`، منها ${arNum(flagged)} بجودة ضعيفة قد تقلل الدقة`:''}. الاقتراحات تحتاج مراجعتك قبل الاعتماد.`)))return;
   let added=0;
@@ -493,6 +495,44 @@ async function readVin(){
   el.click();
 }
 
+
+/* ---------- local model (free, in-browser) ---------- */
+let localModel=null, ortSession=null;
+async function loadOrt(){ if(window.ort) return; await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='model/ort/ort.wasm.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('تعذر تحميل محرك النموذج'));document.head.appendChild(sc)}); ort.env.wasm.wasmPaths=new URL('model/ort/',location.href).href; ort.env.wasm.numThreads=1; }
+async function getSession(){ if(ortSession) return ortSession; await loadOrt(); ortSession=await ort.InferenceSession.create('model/ishaq-vision.onnx',{executionProviders:['wasm']}); return ortSession; }
+async function detectLocal(photo){
+  const S=localModel.size, sess=await getSession(), img=await loadImg(photo.src);
+  const r=Math.min(S/img.naturalWidth,S/img.naturalHeight), nw=Math.round(img.naturalWidth*r), nh=Math.round(img.naturalHeight*r), px=(S-nw)/2, py=(S-nh)/2;
+  const c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d');g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,S,S);g.drawImage(img,px,py,nw,nh);
+  const d=g.getImageData(0,0,S,S).data, a=new Float32Array(3*S*S);
+  for(let i=0,j=0;i<d.length;i+=4,j++){a[j]=d[i]/255;a[j+S*S]=d[i+1]/255;a[j+2*S*S]=d[i+2]/255}
+  const out=await sess.run({[sess.inputNames[0]]:new ort.Tensor('float32',a,[1,3,S,S])});
+  const t=out[sess.outputNames[0]], [, ch, N]=t.dims, v=t.data, nc=ch-4, cand=[];
+  for(let k=0;k<N;k++){let best=0,bi=0;for(let q=0;q<nc;q++){const sc=v[(4+q)*N+k];if(sc>best){best=sc;bi=q}}
+    if(best<0.3)continue;const cx=v[k],cy=v[N+k],w=v[2*N+k],h=v[3*N+k];
+    cand.push({kind:localModel.kinds[bi]||'other',conf:best,x0:clamp((cx-w/2-px)/nw*100),y0:clamp((cy-h/2-py)/nh*100),x1:clamp((cx+w/2-px)/nw*100),y1:clamp((cy+h/2-py)/nh*100)})}
+  cand.sort((p,q)=>q.conf-p.conf);const keep=[];
+  for(const b of cand){if(keep.every(k=>k.kind!==b.kind||iou(k,b)<.45))keep.push(b);if(keep.length>=20)break}
+  return keep;
+}
+async function analyzeLocal(photos){
+  let added=0;
+  try{
+    for(let i=0;i<photos.length;i++){
+      busy(true,`النموذج يفحص الصورة ${arNum(i+1)} من ${arNum(photos.length)}…`);
+      const p=photos[i];
+      for(const b of await detectLocal(p)){
+        if(b.x1-b.x0<.8||b.y1-b.y0<.8)continue;
+        const area=(b.x1-b.x0)*(b.y1-b.y0)/100;
+        const nd={id:uid(),kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view),severity:area>6?'heavy':area>1.5?'medium':'light',size:area>6?'large':area>1.5?'medium':'small',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
+        if(p.damages.some(o=>o.kind===nd.kind&&iou(o,nd)>.55))continue;
+        p.damages.push(nd);added++;
+      }
+    }
+    persist();toast(added?`النموذج اقترح ${arNum(added)} علامة. راجعها وعدّل القطعة والشدة قبل الاعتماد.`:'النموذج ما لقى أضرار واضحة. افحص الصور يدوياً.');
+  }catch(e){toast('تعذر تشغيل النموذج: '+e.message,true)}
+  busy(false);render();
+}
 /* ---------- estimate ---------- */
 function estimate(){
   let total=0,lines=[],conventional=0;
@@ -620,8 +660,8 @@ function renderDamage(){
   const est=estimate();
   $('#main').innerHTML=`
   <div class="page-h"><div><h1>مراجعة الأضرار</h1><p>شغّل التحليل أو ارسم مربعاً حول كل ضرر، ثم عدّل نوعه وشدته واعتمد الصورة.</p></div>
-   ${aiOn?`<button class="btn dark" id="btn-ai-all">${ICON.ai}تحليل كل الصور بالذكاء الاصطناعي</button>`:`<button class="btn primary" id="btn-draw-cta">${ICON.box}ارسم ضرر على الصورة</button>`}</div>
-  ${aiOn?'':`<div class="card" style="margin-bottom:18px;border-color:var(--info-soft);background:var(--info-soft)"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start;padding:14px 18px">${ICON.bulb.replace('<svg','<svg width="22" height="22" style="color:var(--info);flex:none;margin-top:2px"')}<div><b>الوضع اليدوي</b><div class="hint" style="color:var(--muted);font-size:13px">اضغط «رسم ضرر» واسحب مربع حول كل طعجة أو خدش، حدّد النوع والشدة، ثم «اعتماد الصورة». كل صورة تعتمدها تنحفظ لتدريب نموذج إسحاق الخاص.</div></div></div></div>`}
+   ${(aiOn||localModel)?`<button class="btn dark" id="btn-ai-all">${ICON.ai}${aiOn?'تحليل كل الصور بالذكاء الاصطناعي':'اكتشاف الأضرار تلقائياً'}</button>`:`<button class="btn primary" id="btn-draw-cta">${ICON.box}ارسم ضرر على الصورة</button>`}</div>
+  ${(aiOn||localModel)?'':`<div class="card" style="margin-bottom:18px;border-color:var(--info-soft);background:var(--info-soft)"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start;padding:14px 18px">${ICON.bulb.replace('<svg','<svg width="22" height="22" style="color:var(--info);flex:none;margin-top:2px"')}<div><b>الوضع اليدوي</b><div class="hint" style="color:var(--muted);font-size:13px">اضغط «رسم ضرر» واسحب مربع حول كل طعجة أو خدش، حدّد النوع والشدة، ثم «اعتماد الصورة». كل صورة تعتمدها تنحفظ لتدريب نموذج إسحاق الخاص.</div></div></div></div>`}
   <div class="stats">
    <div class="stat"><small>إجمالي الأضرار</small><b class="num">${all.length}</b></div>
    <div class="stat"><small>مناسبة لـ PDR</small><b class="num" style="color:var(--ok)">${all.filter(d=>d.pdr==='possible').length}</b></div>
@@ -637,7 +677,7 @@ function renderDamage(){
      ${p.ai&&p.ai.usable===false?`<span class="badge b-bad">${esc(p.ai.note||'غير صالحة للتحليل')}</span>`:''}
      <span class="sp"></span>
      <div class="seg"><button aria-pressed="${!drawMode}" id="mode-sel">تحديد</button><button aria-pressed="${drawMode}" id="mode-draw">${ICON.box.replace('<svg','<svg width="15" height="15" style="vertical-align:-3px"')} رسم ضرر</button></div>
-     ${aiOn?`<button class="btn sm" id="btn-ai-one">${ICON.ai}تحليل الصورة</button>`:''}
+     ${(aiOn||localModel)?`<button class="btn sm" id="btn-ai-one">${ICON.ai}تحليل الصورة</button>`:''}
      <button class="btn sm ${p.reviewed?'':'primary'}" id="btn-rev">${ICON.ok}${p.reviewed?'مراجَعة':'اعتماد الصورة'}</button>
     </div>
     <div class="stage-wrap"><div class="stage ${drawMode?'drawing':''}" id="stage"><img src="${p.src}" alt="${esc(VIEW_LABEL[p.view]||'')}" draggable="false">${boxesHTML(p,true)}</div></div>
@@ -846,6 +886,7 @@ document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('in
 (async()=>{
   try{await DB.open();dbReady=true}catch(e){dbReady=false}
   try{const r=await fetch('api/analyze.php',{cache:'no-store'});const j=await r.json();aiOn=!!j.configured}catch(e){aiOn=false}
+  try{const r=await fetch('model/ishaq-vision.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.format==='ishaq-yolo-detect-v1'&&Array.isArray(j.kinds))localModel=j}}catch(e){}
   const cur=store.get('current',null);
   if(dbReady&&cur)insp=await DB.get(cur).catch(()=>null);
   if(!insp&&!dbReady)insp=store.get('fallback',null);

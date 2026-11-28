@@ -5,6 +5,12 @@ DirectoryIndex index.html
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
-<FilesMatch "\.(md|txt|json|yml|yaml)$">
+<FilesMatch "\.(md|txt|yml|yaml)$">
   Require all denied
 </FilesMatch>
+AddType application/wasm .wasm
+AddType text/javascript .mjs
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/wasm "access plus 30 days"
+</IfModule>

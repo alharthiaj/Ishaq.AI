@@ -1,0 +1,1 @@
+{"format": "ishaq-yolo-detect-v1", "size": 512, "kinds": ["dent", "scratch", "crack", "paint_chip", "hail", "other"], "map50": 0.315, "version": "v0", "trained_on": "iLujaina/car-damage (MIT), 279 images"}
