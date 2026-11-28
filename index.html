@@ -361,7 +361,7 @@ let settings=Object.assign({pin:'',tech:'',showEstimate:false,prices:DEFAULT_PRI
 const saveSettings=()=>store.set('settings',settings);
 
 /* ---------- state ---------- */
-let insp=null, step='car', curPhoto=null, curDmg=null, drawMode=false, mapFilter=null, saveT=null, dbReady=false;
+let aiOn=null, insp=null, step='car', curPhoto=null, curDmg=null, drawMode=false, mapFilter=null, saveT=null, dbReady=false;
 function newInspection(){
   settings.lastRef=(settings.lastRef||0)+1; saveSettings();
   const d=new Date(); const ref='IV-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+String(settings.lastRef).padStart(4,'0');
@@ -536,7 +536,7 @@ function renderCar(){
       ${f('v-color','اللون',v.color,'placeholder="أبيض لؤلؤي"')}
       ${f('v-plate','رقم اللوحة',v.plate,'placeholder="أ ب ج ١٢٣٤"')}
       ${f('v-mileage','العداد (كم)',v.mileage,'inputmode="numeric" class="inp num"')}
-      <div class="field" style="grid-column:1/-1"><label for="v-vin">رقم الهيكل VIN</label><div class="inp-row"><input class="inp num" id="v-vin" maxlength="17" value="${esc(v.vin)}" placeholder="17 خانة" style="text-transform:uppercase"><button class="btn" id="btn-vin">${ICON.scan}مسح بالكاميرا</button></div><span class="hint">صوّر لوحة الرقم عند الزجاج الأمامي أو باب السائق، والذكاء الاصطناعي يقرأه.</span></div>
+      <div class="field" style="grid-column:1/-1"><label for="v-vin">رقم الهيكل VIN</label><div class="inp-row"><input class="inp num" id="v-vin" maxlength="17" value="${esc(v.vin)}" placeholder="17 خانة" style="text-transform:uppercase">${aiOn?`<button class="btn" id="btn-vin">${ICON.scan}مسح بالكاميرا</button>`:''}</div>${aiOn?'<span class="hint">صوّر لوحة الرقم عند الزجاج الأمامي أو باب السائق، والذكاء الاصطناعي يقرأه.</span>':'<span class="hint">تلقاه أسفل الزجاج الأمامي من جهة السائق أو على باب السائق.</span>'}</div>
     </div></section>
     <section class="card"><div class="card-h"><h2>العميل والفاحص</h2></div><div class="card-b" style="display:grid;gap:14px">
       ${f('c-name','اسم العميل',c.name)}
@@ -549,7 +549,7 @@ function renderCar(){
   const bind=(id,obj,key,up)=>{const el=$('#'+id);el.oninput=()=>{obj[key]=up?el.value.toUpperCase():el.value;persist()}};
   bind('v-make',v,'make');bind('v-model',v,'model');bind('v-year',v,'year');bind('v-color',v,'color');bind('v-plate',v,'plate');bind('v-mileage',v,'mileage');bind('v-vin',v,'vin',true);
   bind('c-name',c,'name');bind('c-phone',c,'phone');bind('reviewer',insp,'reviewer');bind('note',insp,'note');
-  $('#btn-vin').onclick=readVin;
+  $('#btn-vin')&&($('#btn-vin').onclick=readVin);
 }
 
 /* ---------- step 2: photos ---------- */
@@ -620,7 +620,8 @@ function renderDamage(){
   const est=estimate();
   $('#main').innerHTML=`
   <div class="page-h"><div><h1>مراجعة الأضرار</h1><p>شغّل التحليل أو ارسم مربعاً حول كل ضرر، ثم عدّل نوعه وشدته واعتمد الصورة.</p></div>
-   <button class="btn dark" id="btn-ai-all">${ICON.ai}تحليل كل الصور بالذكاء الاصطناعي</button></div>
+   ${aiOn?`<button class="btn dark" id="btn-ai-all">${ICON.ai}تحليل كل الصور بالذكاء الاصطناعي</button>`:`<button class="btn primary" id="btn-draw-cta">${ICON.box}ارسم ضرر على الصورة</button>`}</div>
+  ${aiOn?'':`<div class="card" style="margin-bottom:18px;border-color:var(--info-soft);background:var(--info-soft)"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start;padding:14px 18px">${ICON.bulb.replace('<svg','<svg width="22" height="22" style="color:var(--info);flex:none;margin-top:2px"')}<div><b>الوضع اليدوي</b><div class="hint" style="color:var(--muted);font-size:13px">اضغط «رسم ضرر» واسحب مربع حول كل طعجة أو خدش، حدّد النوع والشدة، ثم «اعتماد الصورة». كل صورة تعتمدها تنحفظ لتدريب نموذج إسحاق الخاص.</div></div></div></div>`}
   <div class="stats">
    <div class="stat"><small>إجمالي الأضرار</small><b class="num">${all.length}</b></div>
    <div class="stat"><small>مناسبة لـ PDR</small><b class="num" style="color:var(--ok)">${all.filter(d=>d.pdr==='possible').length}</b></div>
@@ -636,7 +637,7 @@ function renderDamage(){
      ${p.ai&&p.ai.usable===false?`<span class="badge b-bad">${esc(p.ai.note||'غير صالحة للتحليل')}</span>`:''}
      <span class="sp"></span>
      <div class="seg"><button aria-pressed="${!drawMode}" id="mode-sel">تحديد</button><button aria-pressed="${drawMode}" id="mode-draw">${ICON.box.replace('<svg','<svg width="15" height="15" style="vertical-align:-3px"')} رسم ضرر</button></div>
-     <button class="btn sm" id="btn-ai-one">${ICON.ai}تحليل الصورة</button>
+     ${aiOn?`<button class="btn sm" id="btn-ai-one">${ICON.ai}تحليل الصورة</button>`:''}
      <button class="btn sm ${p.reviewed?'':'primary'}" id="btn-rev">${ICON.ok}${p.reviewed?'مراجَعة':'اعتماد الصورة'}</button>
     </div>
     <div class="stage-wrap"><div class="stage ${drawMode?'drawing':''}" id="stage"><img src="${p.src}" alt="${esc(VIEW_LABEL[p.view]||'')}" draggable="false">${boxesHTML(p,true)}</div></div>
@@ -683,6 +684,7 @@ function bindDamage(){
     if(t.closest('#mode-sel')){drawMode=false;renderDamage();return}
     if(t.closest('#mode-draw')){drawMode=true;curDmg=null;renderDamage();return}
     if(t.closest('#btn-ai-all')){analyze(mainPhotos());return}
+    if(t.closest('#btn-draw-cta')){drawMode=true;curDmg=null;renderDamage();$('#stage')?.scrollIntoView({block:'center',behavior:'smooth'});return}
     if(t.closest('#btn-ai-one')){analyze([p]);return}
     if(t.closest('#btn-rev')){p.reviewed=!p.reviewed;persist();if(p.reviewed){const nx=mainPhotos().find(x=>!x.reviewed);toast(nx?'تم اعتماد الصورة. الصورة التالية جاهزة.':'تمت مراجعة كل الصور.');if(nx){curPhoto=nx.id;curDmg=null}}renderDamage();return}
     if(t.closest('#d-del')){p.damages=p.damages.filter(x=>x.id!==curDmg);curDmg=null;persist();renderDamage();return}
@@ -751,7 +753,7 @@ function renderReport(){
    <div class="rp-photos">${photos.map(p=>`<figure class="rp-photo" style="margin:0"><div class="stage">${`<img src="${p.src}" alt="">`}${boxesHTML(p,false)}</div><figcaption><span>${esc(VIEW_LABEL[p.view]||'')}</span><span>${arNum(p.damages.length)} ضرر</span></figcaption></figure>`).join('')||'<p>لا توجد صور.</p>'}</div>
    ${before.length||after.length?`<h2>قبل وبعد الإصلاح</h2><div class="rp-ba">${before.map((b,i)=>`<figure><img src="${b.src}" alt="قبل"><figcaption>قبل</figcaption></figure>${after[i]?`<figure><img src="${after[i].src}" alt="بعد"><figcaption>بعد</figcaption></figure>`:'<div></div>'}`).join('')}${after.slice(before.length).map(a=>`<div></div><figure><img src="${a.src}" alt="بعد"><figcaption>بعد</figcaption></figure>`).join('')}</div>`:''}
    <div class="rp-sign"><div>توقيع الفاحص: ${esc(insp.reviewer)}</div><div>توقيع العميل</div></div>
-   <div class="rp-foot">هذا تقرير مبدئي مبني على الصور والفحص الظاهري. مناسبة الإصلاح بدون رش تتأكد بعد فحص السيارة تحت لوح الإضاءة في الورشة. الأضرار المقترحة بالذكاء الاصطناعي تمت مراجعتها من الفاحص.<br>إسحاق PDR · شارع وادي الريحان، حي القادسية، الرياض · واتساب <span class="num">0573950645</span> · ishaq.com.sa</div>
+   <div class="rp-foot">هذا تقرير مبدئي مبني على الصور والفحص الظاهري. مناسبة الإصلاح بدون رش تتأكد بعد فحص السيارة تحت لوح الإضاءة في الورشة. ${all.some(d=>String(d.source).startsWith('ai'))?'الأضرار المقترحة بالذكاء الاصطناعي تمت مراجعتها من الفاحص.':''}<br>إسحاق PDR · شارع وادي الريحان، حي القادسية، الرياض · واتساب <span class="num">0573950645</span> · ishaq.com.sa</div>
   </article>`;
   $('#r-sum').oninput=e=>{insp.summary=e.target.value;persist();$('.rp-sum').textContent=insp.summary||autoSum};
   $('#r-est').onchange=e=>{settings.showEstimate=e.target.checked;saveSettings();renderReport()};
@@ -843,6 +845,7 @@ document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('in
 /* ---------- boot ---------- */
 (async()=>{
   try{await DB.open();dbReady=true}catch(e){dbReady=false}
+  try{const r=await fetch('api/analyze.php',{cache:'no-store'});const j=await r.json();aiOn=!!j.configured}catch(e){aiOn=false}
   const cur=store.get('current',null);
   if(dbReady&&cur)insp=await DB.get(cur).catch(()=>null);
   if(!insp&&!dbReady)insp=store.get('fallback',null);
