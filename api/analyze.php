@@ -20,15 +20,14 @@ function fail(int $code, string $msg): void {
     exit;
 }
 
+/* config lives in the account home: /home/USER/ishaq-vision-config.php */
+$cfgPath = (preg_match('#^(/home/[^/]+)/#', __DIR__, $hm) ? $hm[1] : dirname(__DIR__, 5)) . '/ishaq-vision-config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $cfgPath = dirname(__DIR__, 5) . '/ishaq-vision-config.php';
     echo json_encode(['ok' => true, 'configured' => is_file($cfgPath)]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'طريقة غير مسموحة');
 
-/* domains/ishaq.com.sa/public_html/vision/api -> /home/USER */
-$cfgPath = dirname(__DIR__, 5) . '/ishaq-vision-config.php';
 if (!is_file($cfgPath)) fail(503, 'خدمة التحليل غير مفعّلة بعد. أضف ملف الإعدادات ومفتاح Claude.');
 $cfg = require $cfgPath;
 $key = $cfg['anthropic_key'] ?? '';
