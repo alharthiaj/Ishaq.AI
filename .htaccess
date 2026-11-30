@@ -17,7 +17,12 @@ DirectoryIndex index.html
 </FilesMatch>
 AddType application/wasm .wasm
 AddType text/javascript .mjs
+AddType application/octet-stream .onnx
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType application/wasm "access plus 30 days"
+  ExpiresByType application/octet-stream "access plus 30 days"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/octet-stream application/wasm application/json
 </IfModule>
