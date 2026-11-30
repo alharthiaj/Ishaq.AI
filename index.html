@@ -546,7 +546,7 @@ async function detectOne(md,img,R){
   const t=out[sess.outputNames[0]], [, ch, N]=t.dims, v=t.data, nc=ch-4, cand=[], e=3/r;
   const fx=x=>clamp((R.sx+(x-px)/nw*R.sw)/IW*100), fy=y=>clamp((R.sy+(y-py)/nh*R.sh)/IH*100);
   for(let k=0;k<N;k++){let best=0,bi=0;for(let q=0;q<nc;q++){const sc=v[(4+q)*N+k];if(sc>best){best=sc;bi=q}}
-    best*=W;if(best<0.3)continue;const cx=v[k],cy=v[N+k],w=v[2*N+k],h=v[3*N+k];
+    best*=W;if(best<0.3)continue;if(md.only&&!md.only.includes(localModel.kinds[bi]))continue;const cx=v[k],cy=v[N+k],w=v[2*N+k],h=v[3*N+k];
     if(R.tile){ // drop boxes cut by an inner tile edge
       const lx=(cx-w/2-px)/nw*R.sw, rx=(cx+w/2-px)/nw*R.sw, ty=(cy-h/2-py)/nh*R.sh, by=(cy+h/2-py)/nh*R.sh;
       if((R.sx>0&&lx<e)||(R.sx+R.sw<IW&&rx>R.sw-e)||(R.sy>0&&ty<e)||(R.sy+R.sh<IH&&by>R.sh-e))continue;

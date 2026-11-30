@@ -9,4 +9,5 @@ Model ishaq-vision.onnx (v4, YOLOv8n) training data, CC BY 4.0 unless noted:
  - plus the earlier data below
 Earlier data also included in both:
  - iLujaina/car-damage (MIT), SextonCJ/CarDamageMaskRCNN annotations (MIT)
+Model ishaq-vision-dent.onnx: YOLOv8n dent specialist fine-tuned on the Minor Dents Detection Dataset and paint-doctor dent images (CC BY 4.0).
 Runtime: onnxruntime-web 1.22.0 (MIT).
