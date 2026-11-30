@@ -526,11 +526,11 @@ async function detectLocal(photo){
   const img=await loadImg(photo.src), IW=img.naturalWidth, IH=img.naturalHeight, cand=[];
   const ms=modelList();
   for(const md of ms) cand.push(...await detectOne(md,img,{sx:0,sy:0,sw:IW,sh:IH}));
-  // zoomed pass: wide walk-around shots only, main model only (small dents vanish when a full-car photo is shrunk)
+  // zoomed pass: wide walk-around shots only, with the fast model marked tile:true (small dents vanish when a full-car photo is shrunk)
   if(WIDE_VIEWS.has(photo.view)&&Math.max(IW,IH)>=900){
     const tw=Math.round(IW*.6), th=Math.round(IH*.6);
     for(const sx of [0,IW-tw]) for(const sy of [0,IH-th])
-      cand.push(...(await detectOne(ms[0],img,{sx,sy,sw:tw,sh:th,tile:true})).map(b=>({...b,conf:b.conf*.9})));
+      cand.push(...(await detectOne(ms.find(m=>m.tile)||ms[0],img,{sx,sy,sw:tw,sh:th,tile:true})).map(b=>({...b,conf:b.conf*.9})));
   }
   cand.sort((p,q)=>q.conf-p.conf);const keep=[];
   for(const b of cand){if(keep.every(k=>k.kind!==b.kind||iou(k,b)<.5))keep.push(b);if(keep.length>=25)break}
