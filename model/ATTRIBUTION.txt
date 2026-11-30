@@ -1,6 +1,11 @@
-Ishaq Vision model v1
-Base model: Ultralytics YOLOv8n (AGPL-3.0), internal use.
-Training data (1193 annotated images):
- - iLujaina/car-damage (MIT License), 279 images
- - SextonCJ/CarDamageMaskRCNN annotations (MIT License), 916 images
-Runtime: onnxruntime-web 1.22.0 (MIT License).
+Ishaq Vision models (internal workshop use)
+Base model: Ultralytics YOLOv8n (AGPL-3.0).
+Model A (ishaq-vision.onnx, v3) training data, CC BY 4.0 unless noted:
+ - Minor Dents Detection Dataset, M. D. Z. Baig, Zenodo doi:10.5281/zenodo.16654735
+ - Roboflow Universe: sindhu/car_dent_scratch_detection-1; mario-cv/etiquetado-de-danos;
+   infants-workspace/car-damages-kaggle-9pspq; paint-doctor/paint-damage-detection;
+   sangoonthego/car_damage-fpkpv; vidyalankar-institute-of-technology-1lcok/car_defect-6ut7p
+ - plus model B data below
+Model B (ishaq-vision-b.onnx, v1):
+ - iLujaina/car-damage (MIT), SextonCJ/CarDamageMaskRCNN annotations (MIT)
+Runtime: onnxruntime-web 1.22.0 (MIT).
