@@ -8,6 +8,13 @@ DirectoryIndex index.html
 <FilesMatch "\.(md|txt|yml|yaml)$">
   Require all denied
 </FilesMatch>
+# the parent folder denies *.json; the model manifest must load
+<FilesMatch "\.json$">
+  Require all granted
+</FilesMatch>
+<FilesMatch "^ATTRIBUTION\.txt$">
+  Require all granted
+</FilesMatch>
 AddType application/wasm .wasm
 AddType text/javascript .mjs
 <IfModule mod_expires.c>
