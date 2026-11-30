@@ -261,6 +261,10 @@ textarea.inp{min-height:90px;resize:vertical}
   @page{size:A4;margin:14mm}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.learn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2,var(--soft,transparent))}
+.learn .lg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.learn .lg small{display:block;color:var(--muted);font-size:12px}.learn .lg b{font-size:20px}
+.guide{list-style:none;margin:0;padding:0;display:grid;gap:8px}.guide li{display:flex;gap:8px;align-items:flex-start}.guide li svg{width:18px;height:18px;flex:none;color:var(--ok,#2e8b57);margin-top:2px}
+.guide-sil{display:flex;justify-content:center;margin:0 0 12px;color:var(--muted)}.guide-sil svg{width:160px;height:auto}
 </style>
 </head>
 <body>
@@ -406,13 +410,16 @@ function quality(img,nw,nh){
   const W=320,H=Math.max(1,Math.round(320*nh/nw));const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
   const d=g.getImageData(0,0,W,H).data;const gray=new Float32Array(W*H);let sum=0;
   for(let i=0,j=0;i<d.length;i+=4,j++){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];gray[j]=v;sum+=v}
-  const bright=sum/(W*H);let lap=0,lap2=0,n=0;
+  const bright=sum/(W*H);let hot=0,vv=0;for(let j=0;j<gray.length;j++){if(gray[j]>246)hot++;vv+=(gray[j]-bright)**2}
+  const glare=hot/gray.length, contrast=Math.sqrt(vv/gray.length);let lap=0,lap2=0,n=0;
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=y*W+x;const v=4*gray[k]-gray[k-1]-gray[k+1]-gray[k-W]-gray[k+W];lap+=v;lap2+=v*v;n++}
   const blur=lap2/n-(lap/n)**2; const issues=[];
   if(bright<55)issues.push('الصورة مظلمة');else if(bright>225)issues.push('إضاءة زائدة');
   if(blur<45)issues.push('الصورة غير واضحة (اهتزاز)');
   if(Math.min(nw,nh)<640)issues.push('دقة منخفضة');
-  return {bright:Math.round(bright),blur:Math.round(blur),issues,ok:!issues.length};
+  if(glare>.06&&bright<=225)issues.push('انعكاس شمس قوي (صوّر في الظل)');
+  if(contrast<16&&bright>=55)issues.push('تباين ضعيف');
+  return {bright:Math.round(bright),blur:Math.round(blur),glare:+glare.toFixed(3),issues,ok:!issues.length};
 }
 async function addFiles(files,view){
   const list=[...files].filter(f=>f.type.startsWith('image/'));if(!list.length)return;
@@ -431,6 +438,18 @@ async function addFiles(files,view){
   if(bad&&bad.length)toast('تنبيه: '+bad.join('، ')+'. يفضّل إعادة التصوير.',true);
 }
 let pendingView=null;
+const GUIDE={
+  wide:['السيارة كاملة داخل الإطار، ومسافة مترين تقريباً','في الظل أو تحت مظلة، وتجنّب الشمس المباشرة على البوية','الجوال بمستوى منتصف الباب، وثبّته لحظة قبل التصوير'],
+  roof:['من مكان مرتفع أو بسلّم','مع الضوء المائل، عشان نقرات البرد تبان'],
+  detail:['قرّب لين اللوح يعبّي الصورة (٣٠–٥٠ سم)','صوّر بميل ٣٠° على الضوء، أو مع لوح الخطوط','حط الطعجة في نص الصورة، وصوّر لقطة لكل لوح فيه ضرر']};
+async function photoGuide(view){
+  const v=VIEWS.find(x=>x.id===view), tips=view==='detail'?GUIDE.detail:view==='roof'?GUIDE.roof:GUIDE.wide;
+  const r=await modal({title:v?`تصوير: ${v.label}`:'لقطة قريبة للضرر',body:`${v?`<div class="guide-sil">${silFor(view)}</div>`:''}<ul class="guide">${tips.map(t=>`<li>${ICON.ok}<span>${t}</span></li>`).join('')}</ul><label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="g-off"> لا تعرض الدليل مرة ثانية</label>`,
+    actions:[{id:'go',label:'افتح الكاميرا',cls:'primary',value:s=>{if(s.querySelector('#g-off').checked){settings.noGuide=true;saveSettings()}pick(view,true)}},{id:'no',label:'إلغاء',cls:'ghost'}]});
+  return r==='go';
+}
+// the camera must open inside the tap itself (iOS), so the guide's button calls pick() directly
+function pickGuided(view,camera=true){if(camera&&!settings.noGuide&&!['before','after','vin'].includes(view)){photoGuide(view);return}pick(view,camera)}
 function pick(view,camera=true){pendingView=view;const el=camera?$('#file-one'):$('#file-many');el.value='';el.click()}
 $('#file-one').onchange=e=>addFiles(e.target.files,pendingView);
 $('#file-many').onchange=e=>addFiles(e.target.files,pendingView);
@@ -502,24 +521,37 @@ async function loadOrt(){ if(window.ort) return; await new Promise((res,rej)=>{c
 const ortSessions={};
 function modelList(){return Array.isArray(localModel.models)&&localModel.models.length?localModel.models:[{file:'ishaq-vision.onnx',size:localModel.size,weight:1}]}
 async function getSession(file){ if(ortSessions[file]) return ortSessions[file]; await loadOrt(); ortSessions[file]=await ort.InferenceSession.create('model/'+file,{executionProviders:['wasm']}); return ortSessions[file]; }
+const WIDE_VIEWS=new Set(VIEWS.map(v=>v.id));
 async function detectLocal(photo){
-  const img=await loadImg(photo.src), cand=[];
-  for(const md of modelList()) cand.push(...await detectOne(md,img));
+  const img=await loadImg(photo.src), IW=img.naturalWidth, IH=img.naturalHeight, cand=[];
+  const ms=modelList();
+  for(const md of ms) cand.push(...await detectOne(md,img,{sx:0,sy:0,sw:IW,sh:IH}));
+  // zoomed pass: wide walk-around shots only, main model only (small dents vanish when a full-car photo is shrunk)
+  if(WIDE_VIEWS.has(photo.view)&&Math.max(IW,IH)>=900){
+    const tw=Math.round(IW*.6), th=Math.round(IH*.6);
+    for(const sx of [0,IW-tw]) for(const sy of [0,IH-th])
+      cand.push(...(await detectOne(ms[0],img,{sx,sy,sw:tw,sh:th,tile:true})).map(b=>({...b,conf:b.conf*.9})));
+  }
   cand.sort((p,q)=>q.conf-p.conf);const keep=[];
-  for(const b of cand){if(keep.every(k=>k.kind!==b.kind||iou(k,b)<.5))keep.push(b);if(keep.length>=20)break}
+  for(const b of cand){if(keep.every(k=>k.kind!==b.kind||iou(k,b)<.5))keep.push(b);if(keep.length>=25)break}
   return keep;
 }
-async function detectOne(md,img){
-  const S=md.size||localModel.size, W=md.weight||1, sess=await getSession(md.file);
-  const r=Math.min(S/img.naturalWidth,S/img.naturalHeight), nw=Math.round(img.naturalWidth*r), nh=Math.round(img.naturalHeight*r), px=(S-nw)/2, py=(S-nh)/2;
-  const c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d');g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,S,S);g.drawImage(img,px,py,nw,nh);
+async function detectOne(md,img,R){
+  const S=md.size||localModel.size, W=md.weight||1, sess=await getSession(md.file), IW=img.naturalWidth, IH=img.naturalHeight;
+  const r=Math.min(S/R.sw,S/R.sh), nw=Math.round(R.sw*r), nh=Math.round(R.sh*r), px=(S-nw)/2, py=(S-nh)/2;
+  const c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,S,S);g.drawImage(img,R.sx,R.sy,R.sw,R.sh,px,py,nw,nh);
   const d=g.getImageData(0,0,S,S).data, a=new Float32Array(3*S*S);
   for(let i=0,j=0;i<d.length;i+=4,j++){a[j]=d[i]/255;a[j+S*S]=d[i+1]/255;a[j+2*S*S]=d[i+2]/255}
   const out=await sess.run({[sess.inputNames[0]]:new ort.Tensor('float32',a,[1,3,S,S])});
-  const t=out[sess.outputNames[0]], [, ch, N]=t.dims, v=t.data, nc=ch-4, cand=[];
+  const t=out[sess.outputNames[0]], [, ch, N]=t.dims, v=t.data, nc=ch-4, cand=[], e=3/r;
+  const fx=x=>clamp((R.sx+(x-px)/nw*R.sw)/IW*100), fy=y=>clamp((R.sy+(y-py)/nh*R.sh)/IH*100);
   for(let k=0;k<N;k++){let best=0,bi=0;for(let q=0;q<nc;q++){const sc=v[(4+q)*N+k];if(sc>best){best=sc;bi=q}}
     best*=W;if(best<0.3)continue;const cx=v[k],cy=v[N+k],w=v[2*N+k],h=v[3*N+k];
-    cand.push({kind:localModel.kinds[bi]||'other',conf:best,x0:clamp((cx-w/2-px)/nw*100),y0:clamp((cy-h/2-py)/nh*100),x1:clamp((cx+w/2-px)/nw*100),y1:clamp((cy+h/2-py)/nh*100)})}
+    if(R.tile){ // drop boxes cut by an inner tile edge
+      const lx=(cx-w/2-px)/nw*R.sw, rx=(cx+w/2-px)/nw*R.sw, ty=(cy-h/2-py)/nh*R.sh, by=(cy+h/2-py)/nh*R.sh;
+      if((R.sx>0&&lx<e)||(R.sx+R.sw<IW&&rx>R.sw-e)||(R.sy>0&&ty<e)||(R.sy+R.sh<IH&&by>R.sh-e))continue;
+    }
+    cand.push({kind:localModel.kinds[bi]||'other',conf:best,x0:fx(cx-w/2),y0:fy(cy-h/2),x1:fx(cx+w/2),y1:fy(cy+h/2)})}
   cand.sort((p,q)=>q.conf-p.conf);const keep=[];
   for(const b of cand){if(keep.every(k=>k.kind!==b.kind||iou(k,b)<.45))keep.push(b);if(keep.length>=20)break}
   return keep;
@@ -529,11 +561,11 @@ async function analyzeLocal(photos){
   try{
     for(let i=0;i<photos.length;i++){
       busy(true,`النموذج يفحص الصورة ${arNum(i+1)} من ${arNum(photos.length)}…`);
-      const p=photos[i];
+      const p=photos[i];p.aiRan=localModel.version||'local';
       for(const b of await detectLocal(p)){
         if(b.x1-b.x0<.8||b.y1-b.y0<.8)continue;
         const area=(b.x1-b.x0)*(b.y1-b.y0)/100;
-        const nd={id:uid(),kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view),severity:area>6?'heavy':area>1.5?'medium':'light',size:area>6?'large':area>1.5?'medium':'small',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
+        const nd={id:uid(),aiKind:KINDS[b.kind]?b.kind:'other',model:localModel.version||'',kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view),severity:area>6?'heavy':area>1.5?'medium':'light',size:area>6?'large':area>1.5?'medium':'small',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
         if(p.damages.some(o=>o.kind===nd.kind&&iou(o,nd)>.55))continue;
         p.damages.push(nd);added++;
       }
@@ -625,10 +657,10 @@ function renderPhotos(){
   </ul></div></section>`;
   $('#main').onclick=async e=>{
     const del=e.target.closest('[data-del]');if(del){e.stopPropagation();if(await confirmBox('حذف الصورة','سيتم حذف الصورة وأي أضرار مسجّلة عليها.',true)){insp.photos=insp.photos.filter(p=>p.id!==del.dataset.del);if(curPhoto===del.dataset.del)curPhoto=mainPhotos()[0]?.id||null;persist();render()}return}
-    const s=e.target.closest('[data-view]');if(s)pick(s.dataset.view,!s.dataset.multi);
+    const s=e.target.closest('[data-view]');if(s)pickGuided(s.dataset.view,!s.dataset.multi);
     if(e.target.closest('#btn-bulk'))pick('detail',false);
   };
-  $('#main').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();pick(e.target.dataset.view,!e.target.dataset.multi)}};
+  $('#main').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();pickGuided(e.target.dataset.view,!e.target.dataset.multi)}};
 }
 
 /* ---------- car map ---------- */
@@ -671,6 +703,10 @@ function renderDamage(){
   <div class="page-h"><div><h1>مراجعة الأضرار</h1><p>شغّل التحليل أو ارسم مربعاً حول كل ضرر، ثم عدّل نوعه وشدته واعتمد الصورة.</p></div>
    ${(aiOn||localModel)?`<button class="btn dark" id="btn-ai-all">${ICON.ai}${aiOn?'تحليل كل الصور بالذكاء الاصطناعي':'اكتشاف الأضرار تلقائياً'}</button>`:`<button class="btn primary" id="btn-draw-cta">${ICON.box}ارسم ضرر على الصورة</button>`}</div>
   ${(aiOn||localModel)?'':`<div class="card" style="margin-bottom:18px;border-color:var(--info-soft);background:var(--info-soft)"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start;padding:14px 18px">${ICON.bulb.replace('<svg','<svg width="22" height="22" style="color:var(--info);flex:none;margin-top:2px"')}<div><b>الوضع اليدوي</b><div class="hint" style="color:var(--muted);font-size:13px">اضغط «رسم ضرر» واسحب مربع حول كل طعجة أو خدش، حدّد النوع والشدة، ثم «اعتماد الصورة». كل صورة تعتمدها تنحفظ لتدريب نموذج إسحاق الخاص.</div></div></div></div>`}
+  ${(()=>{const wide=new Set(VIEWS.map(v=>v.id)),need=new Set(),have=new Set();
+    for(const x of photos)for(const d of x.damages){if(!d.panel||d.panel==='unknown')continue;if(wide.has(x.view))need.add(d.panel);else have.add(d.panel)}
+    const miss=[...need].filter(k=>!have.has(k));
+    return miss.length?`<div class="card closeup" style="margin-bottom:18px"><div class="card-b" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 18px">${ICON.cam.replace('<svg','<svg width="22" height="22" style="color:var(--accent,var(--info));flex:none"')}<div style="flex:1;min-width:200px"><b>صوّر لقطة قريبة مائلة</b><div class="hint" style="font-size:13px">اللقطة القريبة تكشف الطعجات الصغيرة وتحدد حجمها بدقة: ${miss.map(k=>PANELS[k]||k).join('، ')}</div></div><button class="btn sm primary" id="btn-closeup">${ICON.cam}لقطة قريبة</button></div></div>`:''})()}
   <div class="stats">
    <div class="stat"><small>إجمالي الأضرار</small><b class="num">${all.length}</b></div>
    <div class="stat"><small>مناسبة لـ PDR</small><b class="num" style="color:var(--ok)">${all.filter(d=>d.pdr==='possible').length}</b></div>
@@ -733,14 +769,15 @@ function bindDamage(){
     if(t.closest('#mode-sel')){drawMode=false;renderDamage();return}
     if(t.closest('#mode-draw')){drawMode=true;curDmg=null;renderDamage();return}
     if(t.closest('#btn-ai-all')){analyze(mainPhotos());return}
+    if(t.closest('#btn-closeup')){pickGuided('detail',true);return}
     if(t.closest('#btn-draw-cta')){drawMode=true;curDmg=null;renderDamage();$('#stage')?.scrollIntoView({block:'center',behavior:'smooth'});return}
     if(t.closest('#btn-ai-one')){analyze([p]);return}
     if(t.closest('#btn-rev')){p.reviewed=!p.reviewed;persist();if(p.reviewed){const nx=mainPhotos().find(x=>!x.reviewed);toast(nx?'تم اعتماد الصورة. الصورة التالية جاهزة.':'تمت مراجعة كل الصور.');if(nx){curPhoto=nx.id;curDmg=null}}renderDamage();return}
-    if(t.closest('#d-del')){p.damages=p.damages.filter(x=>x.id!==curDmg);curDmg=null;persist();renderDamage();return}
+    if(t.closest('#d-del')){removeDamage(p,curDmg);curDmg=null;persist();renderDamage();return}
     const sg=t.closest('#d-sev [data-v],#d-size [data-v],#d-pdr [data-v]');if(sg){const d=p.damages.find(x=>x.id===curDmg);const key={'d-sev':'severity','d-size':'size','d-pdr':'pdr'}[sg.parentElement.id];d[key]=sg.dataset.v;d.source=d.source==='ai'?'ai-edited':d.source;persist();renderDamage();return}
   };
   const ed=$('#editor');
-  ed.onchange=e=>{const d=p.damages.find(x=>x.id===curDmg);if(!d)return;if(e.target.id==='d-kind')d.kind=e.target.value;if(e.target.id==='d-panel')d.panel=e.target.value;persist();renderDamage()};
+  ed.onchange=e=>{const d=p.damages.find(x=>x.id===curDmg);if(!d)return;if(e.target.id==='d-kind'){d.kind=e.target.value;if(d.source==='ai')d.source='ai-edited'}if(e.target.id==='d-panel')d.panel=e.target.value;persist();renderDamage()};
   ed.oninput=e=>{if(e.target.id==='d-note'){const d=p.damages.find(x=>x.id===curDmg);if(d){d.note=e.target.value;persist()}}};
   $('#carmap').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.panel){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
   // drawing / moving / resizing
@@ -767,6 +804,15 @@ function bindDamage(){
     st=null;
   };
 }
+function removeDamage(p,id){const d=p.damages.find(x=>x.id===id);if(!d)return;
+  if(String(d.source).startsWith('ai'))(p.rejected||(p.rejected=[])).push({kind:d.aiKind||d.kind,x0:d.x0,y0:d.y0,x1:d.x1,y1:d.y1,conf:d.conf,model:d.model||'',at:Date.now()});
+  p.damages=p.damages.filter(x=>x.id!==id)}
+function learnStats(list){const st={photos:0,kept:0,edited:0,wrong:0,missed:0,reviewed:0};
+  for(const x of list)for(const p of x.photos){if(!p.reviewed||['before','after','vin'].includes(p.view))continue;st.reviewed++;if(!p.aiRan)continue;st.photos++;
+    for(const d of p.damages){if(d.source==='ai')st.kept++;else if(d.source==='ai-edited'){if(d.aiKind&&d.aiKind!==d.kind)st.edited++;else st.kept++}else if(d.source==='manual')st.missed++}
+    st.wrong+=(p.rejected||[]).length}
+  const found=st.kept+st.edited, real=found+st.missed, said=found+st.wrong;
+  st.recall=real?Math.round(found/real*100):null; st.precision=said?Math.round(st.kept/said*100):null; return st}
 function guessPanel(view){return {front:'front_bumper',back:'rear_bumper',left:'fl_door',right:'fr_door',front_left:'fl_fender',front_right:'fr_fender',rear_left:'rl_quarter',rear_right:'rr_quarter',roof:'roof'}[view]||'unknown'}
 
 /* ---------- step 4: report ---------- */
@@ -853,24 +899,41 @@ function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
   const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
 function exportTraining(list){
-  const classes=Object.keys(KIND_EN);const files=[];let n=0,boxes=0;
+  const classes=Object.keys(KIND_EN);const files=[],corr=[];let n=0,boxes=0,hard=0;
   for(const x of list)for(const p of x.photos){if(!p.reviewed||['before','after','vin'].includes(p.view))continue;
     const name=`${x.ref}_${p.id}`;const b64=p.src.split(',')[1];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
     const split=(n%10===9)?'val':'train';
     files.push({name:`images/${split}/${name}.jpg`,data:bin});
-    files.push({name:`labels/${split}/${name}.txt`,data:p.damages.map(d=>`${classes.indexOf(d.kind)} ${((d.x0+d.x1)/200).toFixed(6)} ${((d.y0+d.y1)/200).toFixed(6)} ${((d.x1-d.x0)/100).toFixed(6)} ${((d.y1-d.y0)/100).toFixed(6)}`).join('\n')});
+    const lbl=p.damages.map(d=>`${classes.indexOf(d.kind)} ${((d.x0+d.x1)/200).toFixed(6)} ${((d.y0+d.y1)/200).toFixed(6)} ${((d.x1-d.x0)/100).toFixed(6)} ${((d.y1-d.y0)/100).toFixed(6)}`).join('\n');
+    files.push({name:`labels/${split}/${name}.txt`,data:lbl});
+    // photos where the technician had to correct the model are the most valuable: add them twice more to train
+    const corrected=p.aiRan&&((p.rejected||[]).length||p.damages.some(d=>d.source==='manual'||(d.source==='ai-edited'&&d.aiKind!==d.kind)));
+    if(corrected&&split==='train'){for(const k of [1,2]){files.push({name:`images/train/${name}_hard${k}.jpg`,data:bin});files.push({name:`labels/train/${name}_hard${k}.txt`,data:lbl})}hard++}
+    corr.push({image:name,view:p.view,model:p.aiRan||null,kept:p.damages.filter(d=>d.source==='ai').length,corrected:p.damages.filter(d=>d.source==='ai-edited').map(d=>({from:d.aiKind,to:d.kind})),added_by_technician:p.damages.filter(d=>d.source==='manual').length,false_alarms:(p.rejected||[]).map(r=>({kind:r.kind,conf:r.conf,box:[r.x0,r.y0,r.x1,r.y1].map(v=>+(+v).toFixed(2))}))});
     n++;boxes+=p.damages.length}
   if(!n){toast('ما فيه صور معتمدة للتصدير. اعتمد الصور من خطوة الأضرار أولاً.',true);return}
   files.push({name:'data.yaml',data:`path: .\ntrain: images/train\nval: images/val\nnames:\n${classes.map((c,i)=>`  ${i}: ${c}`).join('\n')}\n`});
-  files.push({name:'README.txt',data:`Ishaq Vision training export\nimages: ${n}\nboxes: ${boxes}\nformat: YOLO (class cx cy w h, normalized)\nexported: ${new Date().toISOString()}\n`});
+  const ls=learnStats(list);
+  files.push({name:'corrections.json',data:JSON.stringify({summary:ls,photos:corr},null,1)});
+  files.push({name:'README.txt',data:`Ishaq Vision training export\nimages: ${n}\nboxes: ${boxes}\nhard (corrected) images duplicated x2: ${hard}\nmodel recall on shop photos: ${ls.recall??'-'}%  precision: ${ls.precision??'-'}%\nformat: YOLO (class cx cy w h, normalized)\nexported: ${new Date().toISOString()}\n`});
   download(zip(files),`ishaq-vision-dataset-${new Date().toISOString().slice(0,10)}.zip`);
-  toast(`تم تصدير ${arNum(n)} صورة و${arNum(boxes)} علامة للتدريب.`);
+  toast(`تم تصدير ${arNum(n)} صورة و${arNum(boxes)} علامة للتدريب${hard?`، منها ${arNum(hard)} صورة صحّحها الفني`:''}. أرسل الملف لتدريب النسخة الجاية.`);
 }
 
 /* ---------- settings ---------- */
 async function openSettings(){
   const kinds=Object.keys(KINDS).filter(k=>k!=='crack');
-  const r=await modal({title:'الإعدادات',body:`
+  let all=[];try{all=await DB.all()}catch(e){}
+  if(insp)all=all.filter(x=>x.id!==insp.id).concat(insp);
+  const ls=learnStats(all), pct=v=>v==null?'—':arNum(v)+'٪';
+  const learn=localModel?`<div class="field"><label>نموذج إسحاق على سياراتكم</label>
+    <div class="learn">${ls.photos?`<div class="lg"><div><small>يلقى من الأضرار الحقيقية</small><b class="num">${pct(ls.recall)}</b></div><div><small>علاماته الصحيحة</small><b class="num">${pct(ls.precision)}</b></div><div><small>صور راجعها الفني</small><b class="num">${arNum(ls.photos)}</b></div></div>
+    <div class="hint">صحيحة: ${arNum(ls.kept)} · نوع معدّل: ${arNum(ls.edited)} · علامات غلط حذفها الفني: ${arNum(ls.wrong)} · أضرار فاتته وأضافها الفني: ${arNum(ls.missed)}</div>`
+    :`<div class="hint">بعد ما الفني يشغّل الاكتشاف التلقائي ويصحّح العلامات ويعتمد الصور، تظهر هنا دقة النموذج الحقيقية على سياراتكم.</div>`}
+    <div class="hint" style="margin-top:6px">كل تصحيح يسويه الفني ينحفظ، ويدخل في تدريب النسخة الجاية. ${ls.reviewed?`عندك ${arNum(ls.reviewed)} صورة معتمدة جاهزة للتصدير.`:''}</div>
+    ${ls.reviewed?`<button class="btn sm" type="button" id="s-train" style="margin-top:8px">${ICON.up}تصدير صور التدريب</button>`:''}</div></div>`:'';
+  setTimeout(()=>{const bt=document.getElementById('s-train');if(bt)bt.onclick=()=>exportTraining(all)},0);
+  const r=await modal({title:'الإعدادات',body:`${learn}
    <div class="field"><label for="s-tech">اسم الفاحص الافتراضي</label><input class="inp" id="s-tech" value="${esc(settings.tech)}"></div>
    <div class="field"><label for="s-pin">رمز دخول التحليل</label><input class="inp num" id="s-pin" type="password" value="${esc(settings.pin)}" autocomplete="off"><span class="hint">الرمز اللي حددته في ملف إعدادات الخادم.</span></div>
    <div class="field"><label>جدول التقدير الداخلي (ريال، للشدة الخفيفة)</label>
@@ -887,7 +950,7 @@ $('#btn-settings').onclick=openSettings;
 $('#btn-new').onclick=async()=>{if(insp.photos.length&&!(await confirmBox('فحص جديد','الفحص الحالي محفوظ في السجل. تبدأ فحصاً جديداً؟')))return;insp=newInspection();curPhoto=null;curDmg=null;mapFilter=null;store.set('current',insp.id);persist();go('car')};
 $('#home-link').onclick=e=>{e.preventDefault();go('car')};
 document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('input,textarea,select'))return;
-  if((e.key==='Delete'||e.key==='Backspace')&&curDmg){const p=photoById(curPhoto);p.damages=p.damages.filter(x=>x.id!==curDmg);curDmg=null;persist();renderDamage()}
+  if((e.key==='Delete'||e.key==='Backspace')&&curDmg){const p=photoById(curPhoto);removeDamage(p,curDmg);curDmg=null;persist();renderDamage()}
   if(e.key==='d'||e.key==='ي'){drawMode=!drawMode;renderDamage()}
   if(e.key==='Escape'&&(drawMode||curDmg)){drawMode=false;curDmg=null;renderDamage()}});
 
