@@ -187,37 +187,90 @@ textarea.inp{min-height:90px;resize:vertical}
 .stat b{font:800 22px/1.3 var(--f-display)}
 
 /* report */
-.report{background:#fff;color:#1f2223;max-width:860px;margin:0 auto;border-radius:6px;box-shadow:var(--shadow-lg);padding:36px 40px;font-size:13.5px}
-.report h1{font:800 22px/1.3 var(--f-display);margin:0}
-.report h2{font:700 15px/1.4 var(--f-display);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #b8232a;display:flex;align-items:center;gap:8px}
-.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:16px;border-bottom:1px solid #dfe2e1}
+.rep-ws{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.rep-opts{position:sticky;top:118px}
+.rep-opts .ro{display:grid;gap:14px}
+.seg.wide{display:flex;width:100%}.seg.wide button{flex:1}
+.chk{display:grid;gap:6px}.chk label{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}.chk small{color:var(--muted)}
+.ro-check{display:flex;flex-wrap:wrap;gap:6px}.ro-check span{font-size:12px;padding:3px 9px;border-radius:99px;display:inline-flex;gap:4px;align-items:center}
+.ro-check .ok{background:var(--ok-soft,#e3f3ea);color:var(--ok,#2f8f5b)}.ro-check .no{background:var(--warn-soft,#fbf1df);color:#9a5b00;font-weight:700}
+.ro-act{display:grid;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}.ro-act .btn{width:100%;justify-content:center}
+.rep-prev{min-width:0}
+.report{--ink:#1d2121;--mut:#5f6665;--ln:#e2e5e4;--acc:#b8232a;position:relative;background:#fff;color:var(--ink);max-width:880px;margin:0 auto;border-radius:6px;box-shadow:var(--shadow-lg);padding:0 40px 30px;font-size:13px;line-height:1.65;overflow:hidden}
+.report.draft::before{content:'مسودة';position:absolute;top:340px;left:50%;transform:translateX(-50%) rotate(-28deg);font:900 130px/1 var(--f-display);color:rgba(184,35,42,.06);pointer-events:none;white-space:nowrap;z-index:0}
+.report>*{position:relative;z-index:1}
+.rp-band{height:8px;margin:0 -40px;background:linear-gradient(90deg,#1d2121 0 72%,var(--acc) 72%)}
+.report h2{font:700 15px/1.4 var(--f-display);margin:26px 0 12px;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.report h2::after{content:'';flex:1;height:1px;background:var(--ln)}
+.report h2 .sn{width:24px;height:24px;border-radius:6px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12.5px;flex:none}
+.rp-h3{font:700 13.5px var(--f-display);margin:14px 0 6px}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0 18px;border-bottom:2px solid var(--ink)}
 .rp-brand{display:flex;gap:12px;align-items:center}
-.rp-brand img{width:56px;height:56px;border-radius:10px;object-fit:cover}
-.rp-brand small{color:#5d6362;display:block}
-.rp-meta{text-align:start;font-size:12.5px;color:#5d6362;line-height:1.9}
-.rp-meta b{color:#1f2223}
-.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #dfe2e1;border-radius:8px;overflow:hidden}
-.kv div{padding:8px 12px;border-bottom:1px solid #eceeed;border-inline-end:1px solid #eceeed}
-.kv small{display:block;color:#5d6362;font-size:11.5px}
-.kv b{font-weight:600}
+.rp-brand img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+.rp-brand .co{font:800 15.5px/1.35 var(--f-display);display:block}
+.rp-brand small{color:var(--mut);display:block;font-size:11.5px;direction:ltr;text-align:right}
+.rp-meta{text-align:end}
+.rp-title{font:800 19px/1.3 var(--f-display)}.rp-title small{display:block;font:500 11px var(--f-body,inherit);color:var(--mut);letter-spacing:.04em}
+.rp-ids{display:flex;gap:16px;justify-content:flex-end;margin-top:8px;font-size:11.5px;color:var(--mut)}
+.rp-ids span{display:grid}.rp-ids b{color:var(--ink);font-size:13px}
+.rp-internal{margin-top:12px;background:#fff4d6;border:1px dashed #e0b44c;color:#7a5300;text-align:center;padding:6px;border-radius:6px;font-weight:700;font-size:12px}
+.rp-kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;margin-top:18px}
+.kpi{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;display:grid;gap:1px;background:#fafbfb}
+.kpi small{color:var(--mut);font-size:11.5px}.kpi b{font:800 21px/1.25 var(--f-display)}.kpi span{font-size:11.5px;color:var(--mut)}
+.kpi.ok b{color:#2f8f5b}.kpi.warn b{color:#c46a12}
+.kpi.cond{border-color:var(--c);background:color-mix(in srgb,var(--c) 6%,#fff)}.kpi.cond b{color:var(--c)}
+.kpi .bar{height:6px;background:#e9ecec;border-radius:9px;overflow:hidden;margin:4px 0 2px}.kpi .bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.kv div{padding:7px 12px;border-bottom:1px solid #eef0ef;border-inline-end:1px solid #eef0ef}
+.kv small{display:block;color:var(--mut);font-size:11px}.kv b{font-weight:600}
+.ltr{direction:ltr;unicode-bidi:embed}
+.rp-overview{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:start}
+.rp-overview .carmap svg{max-height:330px}
+.rp-sum{background:#f6f7f7;border-inline-start:4px solid var(--acc);padding:11px 14px;border-radius:6px;white-space:pre-wrap}
+.rp-recs{margin:0;padding-inline-start:18px;display:grid;gap:5px}.rp-recs li::marker{color:var(--acc)}
+.rp-note{margin-top:14px;padding:9px 12px;border:1px solid var(--ln);border-radius:6px;background:#fafbfb}
 .rtable{width:100%;border-collapse:collapse;font-size:12.5px}
-.rtable th{background:#f2f3f3;text-align:start;padding:8px;font-weight:700;border-bottom:1px solid #dfe2e1}
-.rtable td{padding:8px;border-bottom:1px solid #eceeed;vertical-align:top}
-.rp-sum{background:#f7f8f8;border-inline-start:4px solid #b8232a;padding:12px 14px;border-radius:6px;white-space:pre-wrap}
-.rp-overview{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center}
+.rtable th{background:#1d2121;color:#fff;text-align:start;padding:7px 8px;font-weight:600;font-size:11.5px}
+.rtable th:first-child{border-start-start-radius:6px}.rtable th:last-child{border-start-end-radius:6px}
+.rtable td{padding:7px 8px;border-bottom:1px solid #eef0ef;vertical-align:middle}
+.rtable tbody{break-inside:avoid}
+.rtable tr.grp td{background:#f3f4f4;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--ln)}.rtable tr.grp small{color:var(--mut);font-weight:500}
+.rtable .tn{font-size:11.5px;color:var(--mut)}
+.dn{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--c,#1d2121);color:#fff;font:700 11.5px/1 var(--f-display);text-decoration:none}
+.dn.sm{min-width:19px;height:19px;font-size:10.5px;margin-inline-start:3px}
+.sev{display:inline-flex;align-items:center;gap:6px}.sev::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+.ph-ref{color:#1f5fa8;text-decoration:none;border-bottom:1px dotted;white-space:nowrap}
+.rp-est{display:flex;gap:18px;align-items:center;margin-top:16px;background:#fbf3e2;border:1px solid #efd9a6;border-radius:10px;padding:12px 16px}
+.rp-est small{display:block;color:#7a5a1a;font-size:11.5px}.rp-est b{font:800 22px var(--f-display)}.rp-est p{margin:0;font-size:12px;color:#6b5a35;flex:1}
+.rp-crops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.report.cols-1 .rp-crops{grid-template-columns:repeat(2,1fr)}.report.cols-3 .rp-crops{grid-template-columns:repeat(4,1fr)}
+.crop{margin:0;border:1px solid var(--ln);border-radius:8px;overflow:hidden;break-inside:avoid;background:#fff}
+.crop .cimg{position:relative;aspect-ratio:4/3;background:#eef0ef}.crop img{width:100%;height:100%;object-fit:cover;display:block}
+.crop .cimg .dn{position:absolute;top:6px;inset-inline-start:6px;box-shadow:0 0 0 2px #fff}
+.crop.noimg .cimg{display:none}
+.crop figcaption{padding:7px 9px;display:grid;gap:1px;font-size:11.5px;color:var(--mut)}.crop figcaption b{color:var(--ink);font-size:12.5px}
+.pd{font-style:normal;font-weight:700}.pd.b-ok{color:#2f8f5b}.pd.b-warn{color:#b56a0a}.pd.b-bad{color:#b8232a}
 .rp-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.rp-photo{break-inside:avoid;border:1px solid #dfe2e1;border-radius:8px;overflow:hidden}
+.report.cols-1 .rp-photos{grid-template-columns:1fr}.report.cols-3 .rp-photos{grid-template-columns:repeat(3,1fr)}
+.rp-photo{margin:0;break-inside:avoid;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
 .rp-photo .stage img{max-height:none;width:100%}
 .rp-photo .stage{display:block}
-.rp-photo figcaption{padding:6px 10px;font-size:12px;color:#5d6362;display:flex;justify-content:space-between}
+.report.cols-3 .rp-photo .tag{display:none}
+.rp-photo figcaption{padding:6px 10px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rp-photo figcaption b{color:var(--ink)}.clean{font-style:normal;color:#2f8f5b}
+.flash{animation:flash 1.4s ease-out}@keyframes flash{0%,40%{box-shadow:0 0 0 4px #1f5fa8}100%{box-shadow:0 0 0 0 transparent}}
 .rp-ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rp-ba figure{margin:0}.rp-ba img{width:100%;border-radius:6px}.rp-ba figcaption{text-align:center;font-size:12px;color:#5d6362}
-.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}
-.rp-sign div{border-top:1px solid #1f2223;padding-top:6px;font-size:12px;color:#5d6362}
-.rp-foot{margin-top:24px;font-size:11px;color:#8a908f;border-top:1px solid #eceeed;padding-top:10px;line-height:1.7}
-.rp-est{background:#fbf1df;border:1px solid #f0d9a8;border-radius:8px;padding:10px 14px}
+.rp-ba figure{margin:0;break-inside:avoid}.rp-ba img{width:100%;border-radius:6px}.rp-ba figcaption{text-align:center;font-size:12px;color:var(--mut)}
+.rp-terms{margin-top:24px;font-size:11.5px;color:var(--mut);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;break-inside:avoid}
+.rp-terms b{color:var(--ink)}.rp-terms ol{margin:4px 0 0;padding-inline-start:18px;display:grid;gap:2px}
+.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px;break-inside:avoid}
+.rp-sign div{display:grid;gap:2px}.rp-sign span{min-height:20px}
+.rp-sign i{border-top:1px solid var(--ink);padding-top:5px;margin-top:34px;font-size:11px;color:var(--mut);font-style:normal}
+.rp-foot{margin-top:22px;font-size:11px;color:#8a908f;border-top:1px solid #eef0ef;padding-top:9px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rp-pagefoot{display:none}
 .report .badge{font-size:11px}
 .rep-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+@media(max-width:1000px){.rep-ws{grid-template-columns:1fr}.rep-opts{position:static}}
 
 /* drawer & modal */
 .scrim{position:fixed;inset:0;background:rgba(10,11,12,.5);z-index:80;display:flex;justify-content:flex-start}
@@ -256,16 +309,22 @@ textarea.inp{min-height:90px;resize:vertical}
   .step .t{display:none}.steps{top:58px}
   .top-ref .lbl,.brand>span,.footbar .msg{display:none}.top-in{gap:8px;padding:10px 12px}.top-ref{font-size:12px}.icon-btn{min-width:34px;height:34px;padding:0 7px}
   .slots{grid-template-columns:1fr 1fr;gap:8px}.slot small{display:none}
-  .report{padding:20px 16px}.kv{grid-template-columns:1fr 1fr}.rp-overview{grid-template-columns:1fr}.rp-photos{grid-template-columns:1fr}
+  .report{padding:0 14px 20px}.rp-band{margin:0 -14px}.rp-head{flex-direction:column;align-items:flex-start}.rp-meta{text-align:start}.rp-ids{justify-content:flex-start}.rp-kpis{grid-template-columns:1fr 1fr}.kv{grid-template-columns:1fr 1fr}.rp-overview{grid-template-columns:1fr}.rp-overview .carmap{max-width:200px;margin:0 auto}.report .rp-photos{grid-template-columns:1fr}.report .rp-crops{grid-template-columns:1fr 1fr}.rtable{font-size:11.5px}.rtable th,.rtable td{padding:6px 4px}
   .page-h h1{font-size:20px}
 }
 @media print{
   body{background:#fff}
   .top,.steps,.footbar,.rep-tools,.page-h,.toast,.no-print{display:none!important}
   main{padding:0;max-width:none}
-  .report{box-shadow:none;border-radius:0;padding:0;max-width:none}
-  .report h2{break-after:avoid}
-  @page{size:A4;margin:14mm}
+  .rep-ws{display:block}
+  .report{box-shadow:none;border-radius:0;padding:0 0 12mm;max-width:none;overflow:visible;font-size:12px}
+  .rp-band{margin:0}
+  .report h2{break-after:avoid}.report h2.pb{break-before:auto}
+  .rp-crops,.rp-photos{gap:8px}
+  .rp-pagefoot{display:flex;justify-content:space-between;position:fixed;bottom:0;left:0;right:0;font-size:9.5px;color:#8a908f;border-top:1px solid #e2e5e4;padding-top:4px;background:#fff}
+  .ph-ref{color:inherit;border:0}
+  .report.draft::before{position:fixed;top:45%}
+  @page{size:A4;margin:12mm 12mm 14mm}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .learn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2,var(--soft,transparent))}
@@ -626,8 +685,8 @@ $('#steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(b.datase
 function renderFoot(){
   const i=STEPS.findIndex(s=>s[0]===step);const req=VIEWS.filter(v=>v.req);const have=req.filter(v=>insp.photos.some(p=>p.view===v.id)).length;
   const dm=allDamages().length;
-  const msg={car:'أدخل بيانات السيارة ثم انتقل للتصوير',photos:`الجهات المطلوبة: ${arNum(have)} من ${arNum(req.length)}`,damage:`${arNum(dm)} ضرر مسجّل · ${arNum(mainPhotos().filter(p=>p.reviewed).length)} صورة مراجَعة`,report:insp.status==='final'?'التقرير معتمد':'راجع التقرير ثم اعتمده'}[step];
-  $('#footbar').innerHTML=`${i>0?`<button class="btn" data-go="${STEPS[i-1][0]}">${ICON.prev}السابق</button>`:''}<span class="msg">${esc(msg)}</span><span class="sp"></span>${i<STEPS.length-1?`<button class="btn primary" data-go="${STEPS[i+1][0]}">التالي: ${STEPS[i+1][1]}${ICON.next}</button>`:`<button class="btn primary" id="btn-final" ${insp.status==='final'?'disabled':''}>${ICON.ok}اعتماد التقرير</button>`}`;
+  const msg={car:'أدخل بيانات السيارة ثم انتقل للتصوير',photos:`الجهات المطلوبة: ${arNum(have)} من ${arNum(req.length)}`,damage:`${arNum(dm)} ضرر مسجّل · ${arNum(mainPhotos().filter(p=>p.reviewed).length)} صورة مراجَعة`,report:insp.status==='final'?'التقرير صادر':'اختر الخيارات ثم أصدر التقرير'}[step];
+  $('#footbar').innerHTML=`${i>0?`<button class="btn" data-go="${STEPS[i-1][0]}">${ICON.prev}السابق</button>`:''}<span class="msg">${esc(msg)}</span><span class="sp"></span>${i<STEPS.length-1?`<button class="btn primary" data-go="${STEPS[i+1][0]}">التالي: ${STEPS[i+1][1]}${ICON.next}</button>`:`<button class="btn primary" id="btn-final" ${insp.status==='final'?'disabled':''}>${ICON.ok}${insp.status==='final'?'التقرير صادر':'إصدار التقرير'}</button>`}`;
 }
 $('#footbar').onclick=async e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);if(e.target.closest('#btn-final'))finalize()};
 
@@ -915,57 +974,134 @@ function guessPanel(view,b){
   return base}
 
 /* ---------- step 4: report ---------- */
+const REP_DEF={copy:'customer',map:true,table:true,crops:true,photos:true,ba:true,est:false,sign:true,terms:true,cols:2,valid:7};
+const REP_SECS=[['map','خريطة السيارة والخلاصة'],['table','جدول الأضرار'],['crops','صور الأضرار عن قرب'],['photos','صور الفحص الكاملة'],['ba','قبل وبعد الإصلاح'],['est','التقدير المبدئي'],['sign','التوقيعات'],['terms','الشروط والملاحظات']];
+function repOpt(){settings.rep=Object.assign({},REP_DEF,settings.rep||{});if(settings.showEstimate&&settings.rep.est===false&&!settings.rep._m){settings.rep.est=true}return settings.rep}
+const cropCache=new Map();
+async function cropOf(p,d){
+  const key=p.id+':'+[d.x0,d.y0,d.x1,d.y1].map(v=>(+v).toFixed(2)).join(',')+':'+d.severity;
+  if(cropCache.has(key))return cropCache.get(key);
+  const img=await loadImg(p.src),W=img.naturalWidth,H=img.naturalHeight;
+  let x0=d.x0/100*W,y0=d.y0/100*H,x1=d.x1/100*W,y1=d.y1/100*H;const bw=x1-x0,bh=y1-y0;
+  // frame the damage with context around it, 4:3, never smaller than 18% of the photo
+  let cw=Math.max(bw*1.9,bh*1.9*4/3,W*.18),ch=cw*3/4;if(ch>H){ch=H;cw=Math.min(W,ch*4/3)}if(cw>W){cw=W;ch=Math.min(H,cw*3/4)}
+  let cx=Math.min(Math.max((x0+x1)/2-cw/2,0),W-cw),cy=Math.min(Math.max((y0+y1)/2-ch/2,0),H-ch);
+  const OW=640,OH=480,c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d');
+  g.drawImage(img,cx,cy,cw,ch,0,0,OW,OH);const k=OW/cw,col=SEV_COLOR[d.severity]||'#b8232a';
+  g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.4)';g.strokeRect((x0-cx)*k-1,(y0-cy)*k-1,bw*k+2,bh*k+2);g.strokeStyle=col;g.lineWidth=3;g.strokeRect((x0-cx)*k+1,(y0-cy)*k+1,bw*k-2,bh*k-2);
+  const url=c.toDataURL('image/jpeg',.85);cropCache.set(key,url);return url}
+function condition(all){
+  // 100 = no visible damage; heavier and conventional-repair damage weigh more
+  const w=all.reduce((a,d)=>a+({light:3,medium:7,heavy:14}[d.severity]||5)+(d.pdr==='unlikely'?6:0),0);const sc=Math.max(5,Math.round(100-w));
+  const [l,c]=sc>=90?['ممتازة','#2f8f5b']:sc>=75?['جيدة','#5a9a3a']:sc>=55?['متوسطة','#e2662a']:['تحتاج إصلاح','#b8232a'];return {sc,l,c}}
 function renderReport(){
-  const v=insp.vehicle,c=insp.customer,all=allDamages(),est=estimate();
-  const pdrN=all.filter(d=>d.pdr==='possible').length;
-  const photos=mainPhotos().filter(p=>p.damages.length||VIEWS.some(x=>x.req&&x.id===p.view));
+  const o=repOpt(),v=insp.vehicle,c=insp.customer,all=allDamages(),est=estimate(),internal=o.copy==='internal';
+  const pdrN=all.filter(d=>d.pdr==='possible').length,inspN=all.filter(d=>d.pdr==='inspection').length,convN=all.filter(d=>d.pdr==='unlikely').length;
+  const panels=new Set(all.map(d=>d.panel)),cond=condition(all),lineV=new Map(est.lines.map(x=>[x.d.id,x.v]));
+  const photos=mainPhotos().filter(p=>p.damages.length||VIEWS.some(x=>x.req&&x.id===p.view)).sort((a,b)=>b.damages.length-a.damages.length);
+  const phNo=new Map(photos.map((p,i)=>[p.id,i+1]));
   const before=photosOf(p=>p.view==='before'),after=photosOf(p=>p.view==='after');
-  const kv=(l,val)=>`<div><small>${l}</small><b>${esc(val)||'—'}</b></div>`;
-  const autoSum=all.length?`تم رصد ${arNum(all.length)} ${all.length===1?'ضرر':'أضرار'} على ${arNum(new Set(all.map(d=>d.panel)).size)} قطعة، منها ${arNum(pdrN)} مناسبة مبدئياً للإصلاح بدون رش (PDR).`:'لم تُرصد أضرار ظاهرة في الصور المرفقة.';
+  const kv=(l,val,cls='')=>`<div><small>${l}</small><b class="${cls}">${esc(val)||'—'}</b></div>`;
+  const autoSum=all.length?`تم رصد ${arNum(all.length)} ${all.length===1?'ضرر':'أضرار'} على ${arNum(panels.size)} ${panels.size===1?'قطعة':'قطع'}، منها ${arNum(pdrN)} مناسبة مبدئياً للإصلاح بدون رش (PDR)${inspN?`، و${arNum(inspN)} تحتاج معاينة تحت الإضاءة`:''}${convN?`، و${arNum(convN)} تحتاج سمكرة تقليدية`:''}.`:'لم تُرصد أضرار ظاهرة في الصور المرفقة.';
+  const final=insp.status==='final',showEst=o.est&&est.total>0,tech=insp.reviewer||settings.tech||(session&&session.name)||'';
+  const issued=final?fmtDate(insp.finalizedAt||insp.updatedAt):fmtDate(Date.now());
+  // group damages by part, worst first, keeping the global numbers that appear on the photos
+  const groups={};all.forEach((d,i)=>{(groups[d.panel]??=[]).push({d,n:i+1})});
+  const gList=Object.entries(groups).sort((a,b)=>Math.max(...b[1].map(x=>SEV_RANK[x.d.severity]))-Math.max(...a[1].map(x=>SEV_RANK[x.d.severity]))||b[1].length-a[1].length);
+  const recs=[];
+  if(pdrN)recs.push(`<b>إصلاح بدون رش (PDR):</b> ${arNum(pdrN)} ${pdrN===1?'ضرر':'أضرار'} يحافظ على الدهان الأصلي للمصنع وعلى قيمة السيارة.`);
+  if(inspN)recs.push(`<b>معاينة في الورشة:</b> ${arNum(inspN)} ${inspN===1?'ضرر يحتاج':'أضرار تحتاج'} فحص تحت لوح الإضاءة لتأكيد سلامة الدهان وطريقة الإصلاح.`);
+  if(convN)recs.push(`<b>سمكرة ورش تقليدي:</b> ${arNum(convN)} ${convN===1?'ضرر':'أضرار'} فيه تشقق أو كسر في الدهان، ويُسعّر بعد المعاينة.`);
+  if(all.some(d=>d.severity==='heavy'))recs.push('<b>أولوية:</b> يُنصح بالبدء بالأضرار الشديدة قبل أن يتأثر الدهان أو يصيبها صدأ.');
+  if(!all.length)recs.push('لا يلزم إصلاح حسب الفحص الظاهري. يُنصح بالفحص الدوري للسيارة.');
+  const thumb=(p,cls='')=>`<a class="ph-ref ${cls}" href="#ph-${p.id}" data-goph="${p.id}">صورة ${arNum(phNo.get(p.id)||0)}</a>`;
+
   $('#main').innerHTML=`
-  <div class="page-h"><div><h1>تقرير الفحص</h1><p>راجع التقرير وعدّل الملخص، ثم اطبعه أو شاركه مع العميل.</p></div></div>
-  <div class="rep-tools no-print">
-   ${EMBED?`<button class="btn primary" id="r-job">${ICON.up}${insp.newJob?'إنشاء أمر عمل بالصور والأضرار':'إرسال الصور والأضرار إلى أمر العمل'+(insp.job?' '+esc(insp.job):'')}</button>`:''}
-   <button class="btn" id="r-print">${ICON.print}طباعة / PDF</button>
-   <button class="btn wa" id="r-wa">${ICON.wa}إرسال الملخص واتساب</button>
-   <label class="btn" style="gap:10px"><input type="checkbox" id="r-est" ${settings.showEstimate?'checked':''}> إظهار التقدير في التقرير</label>
-  </div>
-  <div class="card no-print" style="max-width:860px;margin:0 auto 16px"><div class="card-b field"><label for="r-sum">ملخص الفاحص (يظهر في التقرير)</label><textarea class="inp" id="r-sum" placeholder="${esc(autoSum)}">${esc(insp.summary)}</textarea><span class="hint">اتركه فارغاً لاستخدام الملخص التلقائي.</span></div></div>
-  <article class="report" id="report">
+  <div class="page-h no-print"><div><h1>تقرير الفحص</h1><p>اختر محتوى التقرير وشكله، راجع المعاينة، ثم أصدره واطبعه PDF أو أرسله.</p></div></div>
+  <div class="rep-ws">
+   <aside class="rep-opts no-print" aria-label="خيارات التقرير">
+    <div class="card"><div class="card-h"><h3>خيارات الإصدار</h3><span class="badge ${final?'b-ok':'b-warn'}">${final?'صادر':'مسودة'}</span></div><div class="card-b ro">
+     <div class="field"><label>نوع النسخة</label><div class="seg wide"><button data-ro-copy="customer" aria-pressed="${!internal}">للعميل</button><button data-ro-copy="internal" aria-pressed="${internal}">داخلية للورشة</button></div><span class="hint">${internal?'تظهر نسبة ثقة الذكاء الاصطناعي ومصدر كل علامة وسعر كل بند.':'نسخة نظيفة للعميل بدون تفاصيل داخلية.'}</span></div>
+     <div class="field"><label>الأقسام</label><div class="chk">${REP_SECS.map(([k,l])=>`<label><input type="checkbox" data-ro="${k}" ${o[k]?'checked':''} ${k==='est'&&!est.total?'disabled':''}> ${l}${k==='est'&&est.total?` <small class="num">(${sar(est.total)})</small>`:''}</label>`).join('')}</div></div>
+     <div class="field"><label>حجم الصور</label><div class="seg wide">${[[1,'كبيرة'],[2,'متوسطة'],[3,'صغيرة']].map(([n,l])=>`<button data-ro-cols="${n}" aria-pressed="${o.cols===n}">${l}</button>`).join('')}</div></div>
+     ${o.est?`<div class="field"><label for="ro-valid">صلاحية التقدير (أيام)</label><input class="inp num" id="ro-valid" type="number" min="1" max="60" value="${o.valid}"></div>`:''}
+     <div class="field"><label for="r-sum">ملخص الفاحص</label><textarea class="inp" id="r-sum" rows="4" placeholder="${esc(autoSum)}">${esc(insp.summary)}</textarea><span class="hint">اتركه فارغاً لاستخدام الملخص التلقائي.</span></div>
+     <div class="ro-check">${[[insp.vehicle.make||insp.vehicle.plate,'بيانات السيارة'],[c.name,'اسم العميل'],[tech,'اسم الفاحص'],[photos.length,'صور الفحص'],[mainPhotos().every(p=>p.reviewed),'مراجعة كل الصور']].map(([ok,l])=>`<span class="${ok?'ok':'no'}">${ok?ICON.ok.replace('<svg','<svg width="14" height="14"'):'!'} ${l}</span>`).join('')}</div>
+    </div>
+    <div class="card-f ro-act">
+     ${final?'':`<button class="btn primary" id="r-issue">${ICON.ok}إصدار التقرير</button>`}
+     <button class="btn ${final?'primary':''}" id="r-print">${ICON.print}طباعة / حفظ PDF</button>
+     <button class="btn wa" id="r-wa">${ICON.wa}إرسال للعميل واتساب</button>
+     ${EMBED?`<button class="btn" id="r-job">${ICON.up}${insp.newJob?'إنشاء أمر عمل بالصور والأضرار':'إرسال إلى أمر العمل'+(insp.job?' '+esc(insp.job):'')}</button>`:''}
+     ${final?`<button class="btn ghost sm" id="r-reopen">تعديل التقرير (إرجاعه مسودة)</button>`:''}
+    </div></div>
+   </aside>
+   <div class="rep-prev">
+  <article class="report ${final?'':'draft'} cols-${o.cols}" id="report">
+   <div class="rp-band"></div>
    <div class="rp-head">
-    <div class="rp-brand"><img src="https://ishaq.com.sa/wp-content/themes/ishaq-pdr/assets/ishaq-logo-header.jpg" alt="إسحاق PDR"><div><h1>تقرير فحص أضرار السيارة</h1><small>شركة إسحاق المحترفة لإصلاح الصدمات · الرياض، حي القادسية</small></div></div>
-    <div class="rp-meta">رقم الفحص: <b class="num">${esc(insp.ref)}</b><br>التاريخ: <b>${fmtDate(insp.createdAt)}</b><br>الحالة: <b>${insp.status==='final'?'معتمد':'مسودة'}</b></div>
+    <div class="rp-brand"><img src="https://ishaq.com.sa/wp-content/themes/ishaq-pdr/assets/ishaq-logo-header.jpg" alt="إسحاق PDR" onerror="this.src='icons/icon-192.png'"><div><b class="co">شركة إسحاق المحترفة لإصلاح الصدمات</b><small>Ishaq Professional PDR Co. · الرياض</small></div></div>
+    <div class="rp-meta"><div class="rp-title">تقرير فحص أضرار المركبة<small>Vehicle Damage Inspection Report</small></div>
+     <div class="rp-ids"><span>رقم التقرير<b class="num">${esc(insp.ref)}</b></span><span>تاريخ ${final?'الإصدار':'المسودة'}<b>${issued}</b></span>${insp.job?`<span>أمر العمل<b class="num">${esc(insp.job)}</b></span>`:''}</div></div>
    </div>
-   <h2>بيانات السيارة</h2>
-   <div class="kv">${kv('السيارة',[v.make,v.model].filter(Boolean).join(' '))}${kv('سنة الصنع',v.year)}${kv('اللون',v.color)}${kv('رقم اللوحة',v.plate)}${kv('رقم الهيكل',v.vin)}${kv('العداد',v.mileage?v.mileage+' كم':'')}${kv('العميل',c.name)}${kv('الجوال',c.phone)}${kv('الفاحص',insp.reviewer)}</div>
-   <h2>الخلاصة</h2>
-   <div class="rp-overview"><div class="carmap">${carMapSVG()}</div><div><div class="rp-sum">${esc(insp.summary||autoSum)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="badge b-mute">${arNum(all.length)} ضرر</span><span class="badge b-ok">${arNum(pdrN)} مناسب لـ PDR</span><span class="badge b-warn">${arNum(all.filter(d=>d.pdr==='inspection').length)} يحتاج معاينة</span><span class="badge b-bad">${arNum(all.filter(d=>d.pdr==='unlikely').length)} سمكرة تقليدية</span></div>${legendHTML.replace('class="legend"','class="legend" style="justify-content:flex-start;margin-top:10px"')}</div></div>
-   ${insp.note?`<h2>ملاحظات الاستلام</h2><p style="margin:0">${esc(insp.note)}</p>`:''}
-   <h2>تفاصيل الأضرار</h2>
-   ${all.length?`<table class="rtable"><thead><tr><th>#</th><th>القطعة</th><th>النوع</th><th>الشدة</th><th>الحجم</th><th>الإصلاح المقترح</th><th>ملاحظة</th></tr></thead><tbody>${all.map((d,i)=>`<tr><td class="num">${i+1}</td><td>${PANELS[d.panel]}</td><td>${KINDS[d.kind]}</td><td><span style="color:${SEV_COLOR[d.severity]};font-weight:700">●</span> ${SEV[d.severity]}</td><td>${SIZE[d.size]}</td><td><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></td><td>${esc(d.note)}</td></tr>`).join('')}</tbody></table>`:'<p>لا توجد أضرار مسجّلة.</p>'}
-   ${settings.showEstimate&&est.total?`<h2>التقدير المبدئي</h2><div class="rp-est">التكلفة التقديرية للإصلاح بدون رش: <b>${sar(est.total)}</b>${est.conventional?`<br>${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية ويُسعّر بعد المعاينة.`:''}<br><small>التقدير مبدئي من الصور، والسعر النهائي بعد الفحص في الورشة.</small></div>`:''}
-   <h2>صور الفحص</h2>
-   <div class="rp-photos">${photos.map(p=>`<figure class="rp-photo" style="margin:0"><div class="stage">${`<img src="${p.src}" alt="">`}${boxesHTML(p,false)}</div><figcaption><span>${esc(VIEW_LABEL[p.view]||'')}</span><span>${arNum(p.damages.length)} ضرر</span></figcaption></figure>`).join('')||'<p>لا توجد صور.</p>'}</div>
-   ${before.length||after.length?`<h2>قبل وبعد الإصلاح</h2><div class="rp-ba">${before.map((b,i)=>`<figure><img src="${b.src}" alt="قبل"><figcaption>قبل</figcaption></figure>${after[i]?`<figure><img src="${after[i].src}" alt="بعد"><figcaption>بعد</figcaption></figure>`:'<div></div>'}`).join('')}${after.slice(before.length).map(a=>`<div></div><figure><img src="${a.src}" alt="بعد"><figcaption>بعد</figcaption></figure>`).join('')}</div>`:''}
-   <div class="rp-sign"><div>توقيع الفاحص: ${esc(insp.reviewer)}</div><div>توقيع العميل</div></div>
-   <div class="rp-foot">هذا تقرير مبدئي مبني على الصور والفحص الظاهري. مناسبة الإصلاح بدون رش تتأكد بعد فحص السيارة تحت لوح الإضاءة في الورشة. ${all.some(d=>String(d.source).startsWith('ai'))?'الأضرار المقترحة بالذكاء الاصطناعي تمت مراجعتها من الفاحص.':''}<br>إسحاق PDR · شارع وادي الريحان، حي القادسية، الرياض · واتساب <span class="num">0573950645</span> · ishaq.com.sa</div>
-  </article>`;
-  $('#r-sum').oninput=e=>{insp.summary=e.target.value;persist();$('.rp-sum').textContent=insp.summary||autoSum};
-  $('#r-est').onchange=e=>{settings.showEstimate=e.target.checked;saveSettings();renderReport()};
-  $('#r-print').onclick=()=>window.print();
+   ${internal?'<div class="rp-internal">نسخة داخلية للورشة · لا تُسلَّم للعميل</div>':''}
+   <div class="rp-kpis">
+    <div class="kpi cond" style="--c:${cond.c}"><small>حالة الهيكل الخارجي</small><b>${cond.l}</b><div class="bar"><i style="width:${cond.sc}%"></i></div><span class="num">${arNum(cond.sc)} / ١٠٠</span></div>
+    <div class="kpi"><small>الأضرار المرصودة</small><b class="num">${arNum(all.length)}</b><span>على ${arNum(panels.size)} ${panels.size===1?'قطعة':'قطع'}</span></div>
+    <div class="kpi ok"><small>مناسبة لـ PDR</small><b class="num">${arNum(pdrN)}</b><span>بدون رش</span></div>
+    ${showEst?`<div class="kpi"><small>التقدير المبدئي</small><b class="num">${sar(est.total)}</b><span>صالح ${arNum(o.valid)} أيام</span></div>`:`<div class="kpi warn"><small>تحتاج معاينة</small><b class="num">${arNum(inspN+convN)}</b><span>في الورشة</span></div>`}
+   </div>
+   <h2><span class="sn">١</span>بيانات المركبة والعميل</h2>
+   <div class="kv">${kv('المركبة',[v.make,v.model].filter(Boolean).join(' '))}${kv('سنة الصنع',v.year,'num')}${kv('اللون',v.color)}${kv('رقم اللوحة',v.plate)}${kv('رقم الهيكل (VIN)',v.vin,'num ltr')}${kv('قراءة العداد',v.mileage?v.mileage+' كم':'','num')}${kv('العميل',c.name)}${kv('الجوال',c.phone,'num ltr')}${kv('الفاحص',tech)}</div>
+   ${o.map?`<h2><span class="sn">٢</span>الخلاصة</h2>
+   <div class="rp-overview"><div class="carmap">${carMapSVG()}${legendHTML}</div><div><div class="rp-sum">${esc(insp.summary||autoSum)}</div>
+    <h3 class="rp-h3">الإجراء الموصى به</h3><ul class="rp-recs">${recs.map(r=>`<li>${r}</li>`).join('')}</ul></div></div>`:''}
+   ${insp.note?`<div class="rp-note"><b>ملاحظات الاستلام:</b> ${esc(insp.note)}</div>`:''}
+   ${o.table?`<h2><span class="sn">٣</span>تفاصيل الأضرار حسب القطعة</h2>
+   ${all.length?`<table class="rtable"><thead><tr><th>#</th><th>النوع</th><th>الشدة</th><th>الحجم</th><th>الإصلاح المقترح</th><th>الصورة</th>${internal?'<th>المصدر</th>':''}${showEst&&internal?'<th>السعر</th>':''}</tr></thead>
+    ${gList.map(([pn,arr])=>`<tbody><tr class="grp"><td colspan="${6+(internal?1:0)+(showEst&&internal?1:0)}">${esc(PANELS[pn]||pn)} <small>· ${arNum(arr.length)} ${arr.length===1?'ضرر':'أضرار'}</small></td></tr>${arr.map(({d,n})=>`<tr><td><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${arNum(n)}</span></td><td>${KINDS[d.kind]}${d.note?`<div class="tn">${esc(d.note)}</div>`:''}</td><td><span class="sev" style="--c:${SEV_COLOR[d.severity]}">${SEV[d.severity]}</span></td><td>${SIZE[d.size]}</td><td><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></td><td>${thumb(d.photo)}</td>${internal?`<td class="tn">${d.source==='manual'?'الفاحص':`AI${d.conf?' '+arNum(d.conf)+'٪':''}${d.source==='ai-edited'?' · معدّل':''}`}</td>`:''}${showEst&&internal?`<td class="num">${lineV.has(d.id)?sar(lineV.get(d.id)):'—'}</td>`:''}</tr>`).join('')}</tbody>`).join('')}</table>`:'<p>لا توجد أضرار مسجّلة.</p>'}`:''}
+   ${showEst?`<div class="rp-est"><div><small>التكلفة التقديرية للإصلاح بدون رش</small><b class="num">${sar(est.total)}</b></div><p>${est.conventional?`${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية غير مشمول ويُسعّر بعد المعاينة. `:''}التقدير مبدئي من الصور وصالح ${arNum(o.valid)} أيام من تاريخ التقرير، والسعر النهائي بعد الفحص في الورشة.</p></div>`:''}
+   ${o.crops&&all.length?`<h2 class="pb"><span class="sn">٤</span>الأضرار عن قرب</h2>
+   <div class="rp-crops">${all.map((d,i)=>`<figure class="crop" id="dm-${d.id}"><div class="cimg"><img data-crop="${d.id}" alt="ضرر ${i+1}"><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${arNum(i+1)}</span></div><figcaption><b>${PANELS[d.panel]} · ${KINDS[d.kind]}</b><span>${SEV[d.severity]} · ${SIZE[d.size]} · <i class="pd ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</i></span><span>من ${thumb(d.photo)} · ${esc(VIEW_LABEL[d.photo.view]||'')}</span></figcaption></figure>`).join('')}</div>`:''}
+   ${o.photos?`<h2 class="pb"><span class="sn">٥</span>صور الفحص</h2>
+   <div class="rp-photos">${photos.map(p=>`<figure class="rp-photo" id="ph-${p.id}"><div class="stage"><img src="${p.src}" alt="">${boxesHTML(p,false)}</div><figcaption><span><b>صورة ${arNum(phNo.get(p.id))}</b> · ${esc(VIEW_LABEL[p.view]||'')}</span><span>${p.damages.length?p.damages.map(d=>`<a class="dn sm" href="#dm-${d.id}" style="--c:${SEV_COLOR[d.severity]}">${arNum(all.findIndex(x=>x.id===d.id)+1)}</a>`).join(''):'<i class="clean">لا أضرار</i>'}</span></figcaption></figure>`).join('')||'<p>لا توجد صور.</p>'}</div>`:''}
+   ${o.ba&&(before.length||after.length)?`<h2 class="pb"><span class="sn">٦</span>قبل وبعد الإصلاح</h2><div class="rp-ba">${before.map((b,i)=>`<figure><img src="${b.src}" alt="قبل"><figcaption>قبل</figcaption></figure>${after[i]?`<figure><img src="${after[i].src}" alt="بعد"><figcaption>بعد</figcaption></figure>`:'<div></div>'}`).join('')}${after.slice(before.length).map(a=>`<div></div><figure><img src="${a.src}" alt="بعد"><figcaption>بعد</figcaption></figure>`).join('')}</div>`:''}
+   ${o.terms?`<div class="rp-terms"><b>ملاحظات وشروط</b><ol>
+    <li>هذا التقرير مبني على الصور والفحص الظاهري وقت الفحص، ولا يشمل الأجزاء الميكانيكية أو ما تحت الدهان.</li>
+    <li>مناسبة الإصلاح بدون رش (PDR) تتأكد بعد فحص السيارة تحت لوح الإضاءة في الورشة.</li>
+    ${showEst?`<li>الأسعار تقديرية وصالحة ${arNum(o.valid)} أيام، والسعر النهائي يُعتمد بعد المعاينة.</li>`:''}
+    ${all.some(d=>String(d.source).startsWith('ai'))?'<li>الأضرار المقترحة بنظام إسحاق Vision للذكاء الاصطناعي راجعها واعتمدها الفاحص.</li>':''}</ol></div>`:''}
+   ${o.sign?`<div class="rp-sign"><div><b>الفاحص</b><span>${esc(tech)||'&nbsp;'}</span><i>التوقيع والتاريخ</i></div><div><b>العميل</b><span>${esc(c.name)||'&nbsp;'}</span><i>أقر باستلام التقرير · التوقيع</i></div></div>`:''}
+   <div class="rp-foot"><span>إسحاق PDR · شارع وادي الريحان، حي القادسية، الرياض</span><span>واتساب <b class="num ltr">0573950645</b> · ishaq.com.sa</span></div>
+   <div class="rp-pagefoot"><span>تقرير رقم <b class="num">${esc(insp.ref)}</b> · ${[v.make,v.model,v.year].filter(Boolean).join(' ')||''}${v.plate?' · '+esc(v.plate):''}</span><span>${final?'نسخة صادرة':'مسودة · غير معتمدة'} · إسحاق PDR</span></div>
+  </article></div></div>`;
+  // close-ups come from the same photos the damages were marked on
+  for(const d of all){const el=document.querySelector(`[data-crop="${d.id}"]`);if(el)cropOf(d.photo,d).then(u=>{el.src=u}).catch(()=>{el.closest('.crop')?.classList.add('noimg')})}
+  const re=()=>{saveSettings();renderReport()};
+  document.querySelectorAll('[data-ro]').forEach(x=>x.onchange=()=>{o[x.dataset.ro]=x.checked;if(x.dataset.ro==='est'){o._m=1;settings.showEstimate=x.checked}re()});
+  document.querySelectorAll('[data-ro-copy]').forEach(x=>x.onclick=()=>{o.copy=x.dataset.roCopy;re()});
+  document.querySelectorAll('[data-ro-cols]').forEach(x=>x.onclick=()=>{o.cols=+x.dataset.roCols;re()});
+  const vi=$('#ro-valid');if(vi)vi.onchange=()=>{o.valid=Math.min(60,Math.max(1,+vi.value||7));re()};
+  $('#r-sum').oninput=e=>{insp.summary=e.target.value;persist();const el=$('.rp-sum');if(el)el.textContent=insp.summary||autoSum};
+  $('#main').onclick=e=>{const a=e.target.closest('[data-goph],a.dn[href^="#dm-"]');if(!a)return;e.preventDefault();const t=document.getElementById((a.getAttribute('href')||'').slice(1));if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}};
+  $('#r-print').onclick=async()=>{busy(true,'تجهيز التقرير…');await Promise.all(all.map(d=>cropOf(d.photo,d).catch(()=>{})));await Promise.all([...document.querySelectorAll('#report img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));busy(false);
+    const t=document.title;document.title=`تقرير-فحص-${insp.ref}${v.plate?'-'+v.plate:''}`;window.print();setTimeout(()=>document.title=t,1500)};
+  const iss=$('#r-issue');if(iss)iss.onclick=finalize;
+  const ro=$('#r-reopen');if(ro)ro.onclick=()=>{insp.status='draft';persist();render();toast('رجع التقرير مسودة للتعديل.')};
   if(EMBED)$('#r-job').onclick=sendToJob;
   $('#r-wa').onclick=()=>{
-    const lines=[`تقرير فحص إسحاق PDR · ${insp.ref}`,[v.make,v.model,v.year].filter(Boolean).join(' '),'',insp.summary||autoSum,'',...all.map((d,i)=>`${i+1}. ${PANELS[d.panel]}: ${KINDS[d.kind]} ${SEV[d.severity]} · ${PDR[d.pdr]}`)];
-    if(settings.showEstimate&&est.total)lines.push('',`التقدير المبدئي: ${sar(est.total)} (السعر النهائي بعد الفحص)`);
-    lines.push('','إسحاق PDR · حي القادسية، الرياض · ishaq.com.sa');
+    const lines=[`*تقرير فحص المركبة · إسحاق PDR*`,`رقم التقرير: ${insp.ref}`,[v.make,v.model,v.year].filter(Boolean).join(' ')+(v.plate?` · ${v.plate}`:''),'',`حالة الهيكل: ${cond.l}`,insp.summary||autoSum,''];
+    gList.forEach(([pn,arr])=>{lines.push(`▪️ ${PANELS[pn]||pn}`);arr.forEach(({d,n})=>lines.push(`   ${n}. ${KINDS[d.kind]} ${SEV[d.severity]} · ${PDR[d.pdr]}`))});
+    if(showEst)lines.push('',`التقدير المبدئي: ${sar(est.total)} (صالح ${o.valid} أيام، السعر النهائي بعد المعاينة)`);
+    lines.push('','التقرير الكامل بالصور نرسله لك PDF.','إسحاق PDR · حي القادسية، الرياض · ishaq.com.sa');
     let ph=(c.phone||'').replace(/\D/g,'');if(ph.startsWith('05'))ph='966'+ph.slice(1);
     window.open(`https://wa.me/${ph.length>=11?ph:''}?text=${encodeURIComponent(lines.join('\n'))}`,'_blank','noopener');
   };
 }
 async function finalize(){
   const un=mainPhotos().filter(p=>!p.reviewed).length;
-  if(!(await confirmBox('اعتماد التقرير',un?`فيه ${arNum(un)} صورة لم تُعتمد بعد. اعتماد التقرير يثبّته كنسخة نهائية. متابعة؟`:'سيتم تثبيت التقرير كنسخة نهائية. تقدر ترجع تعدّله من السجل.')))return;
-  insp.status='final';insp.finalizedAt=Date.now();persist();render();toast('تم اعتماد التقرير.');
+  if(!(await confirmBox('إصدار التقرير',un?`فيه ${arNum(un)} صورة لم تُراجَع بعد. إصدار التقرير يثبّته كنسخة نهائية. متابعة؟`:'سيتم تثبيت التقرير كنسخة نهائية جاهزة للطباعة والإرسال. تقدر ترجعه مسودة للتعديل.')))return;
+  insp.status='final';insp.finalizedAt=Date.now();persist();render();toast('تم إصدار التقرير. اطبعه PDF أو أرسله للعميل.');
 }
 
 /* ---------- history ---------- */
