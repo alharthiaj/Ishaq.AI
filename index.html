@@ -31,6 +31,9 @@
   --brand-soft:#3a1d1f;--ok-soft:#18302a;--warn-soft:#33291a;--bad-soft:#3a1d1f;--info-soft:#18293a;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
 }
 *,*::before,*::after{box-sizing:border-box}
+/* the report is paper: always light, even in dark mode */
+[data-theme=dark] .report{--bg:#f2f3f3;--surface:#fff;--surface-2:#f7f8f8;--ink:#1f2223;--muted:#5d6362;--faint:#8a908f;--line:#dfe2e1;--line-2:#eceeed;--brand-soft:#f8e6e7;--ok-soft:#e3f2ea;--warn-soft:#fbf1df;--bad-soft:#f8e6e7;--info-soft:#e3eff5;color-scheme:light}
+
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -175,6 +178,7 @@ textarea.inp{min-height:90px;resize:vertical}
 .carmap .p.on{stroke:var(--brand);stroke-width:2.5}
 .carmap .glass{fill:#cfe3ea}
 [data-theme=dark] .carmap .glass{fill:#2c4650}
+[data-theme=dark] .report .carmap .p.s1{fill:#f6d9a4}[data-theme=dark] .report .carmap .p.s2{fill:#f2b48f}[data-theme=dark] .report .carmap .p.s3{fill:#e58b8f}[data-theme=dark] .report .carmap .glass{fill:#cfe3ea}
 .carmap text{font:600 10px var(--f-mono);fill:var(--ink);pointer-events:none}
 .legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-2px}
@@ -275,7 +279,8 @@ textarea.inp{min-height:90px;resize:vertical}
 /* whatsapp composer */
 .wa-m{width:min(620px,100%)}
 .chk.two{grid-template-columns:1fr 1fr;gap:8px 14px}
-.wa-txt{font:13.5px/1.7 var(--f-body,inherit);min-height:220px;background:#eefbe9;border-color:#cfe9c5}
+.wa-txt{font:13.5px/1.7 var(--f-body,inherit);min-height:220px;background:#eefbe9;border-color:#cfe9c5;color:#1d2121}
+[data-theme=dark] .wa-txt{background:#17261a;border-color:#2c4a30;color:#e8efe9}
 .wa-links summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:4px 0}.wa-links[open]{display:grid;gap:10px}
 .wa-f{flex-wrap:wrap}.wa-f .btn.ghost{margin-inline-start:auto}
 .wa-m [hidden]{display:none!important}
@@ -352,7 +357,7 @@ body.gated .steps,body.gated #btn-hist,body.gated #btn-new,body.gated #btn-setti
 <header class="top">
   <div class="top-in">
     <a class="brand" href="#" id="home-link" aria-label="إسحاق Vision">
-      <img src="https://ishaq.com.sa/wp-content/themes/ishaq-pdr/assets/ishaq-logo-header.jpg" alt="" width="40" height="40">
+      <img src="icons/icon-192.png" alt="" width="40" height="40">
       <span><b>إسحاق Vision</b><small>فحص أضرار السيارات</small></span>
     </a>
     <div class="top-ref"><span class="lbl">رقم الفحص</span><span class="num" id="ref-top">—</span><span id="status-pill" class="pill draft">مسودة</span></div>
@@ -682,6 +687,7 @@ function estimate(){
 
 /* ---------- render: shell ---------- */
 function render(){
+  if(insp&&!insp.reviewer&&settings.tech&&insp.status!=='final')insp.reviewer=settings.tech;
   $('#ref-top').textContent=insp.ref;
   const pill=$('#status-pill');pill.textContent=insp.status==='final'?'معتمد':'مسودة';pill.className='pill '+insp.status;
   const idx=STEPS.findIndex(s=>s[0]===step);
@@ -934,6 +940,7 @@ async function ssoGate(){
       if(r.ok&&j.session){session={tok:j.session,name:j.name,role:j.role,exp:j.exp};store.set('session',session);if(!settings.tech&&j.name){settings.tech=j.name;saveSettings()}toast(`أهلاً ${j.name||''} 👋`)}
       else{showGate(j.error||'تعذر تسجيل الدخول.');return false}}catch(e){showGate('تعذر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.');return false}}
   if(!sessionValid()){showGate();return false}
+  if(session.name&&!settings.tech){settings.tech=session.name;saveSettings()}
   // confirm with the server when online; offline keeps working until the session expires
   fetch('api/sso.php?check=1',{headers:{'X-Vision-Session':session.tok},cache:'no-store'}).then(r=>{if(r.status===401){session=null;store.set('session',null);showGate('انتهت الجلسة. سجّل الدخول من جديد.')}}).catch(()=>{});
   return true}
@@ -1251,7 +1258,7 @@ async function openSettings(){
     <div class="hint" style="margin-top:6px">كل تصحيح يسويه الفني ينحفظ، ويدخل في تدريب النسخة الجاية. ${ls.reviewed?`عندك ${arNum(ls.reviewed)} صورة معتمدة جاهزة للتصدير.`:''}</div>
     ${ls.reviewed?`<button class="btn sm" type="button" id="s-train" style="margin-top:8px">${ICON.up}تصدير صور التدريب</button>`:''}</div></div>`:'';
   setTimeout(()=>{const bt=document.getElementById('s-train');if(bt)bt.onclick=()=>exportTraining(all)},0);
-  const sensF=localModel?`<div class="field"><label for="s-sens">حساسية الاكتشاف التلقائي</label><select id="s-sens">${Object.entries(SENS).map(([k,v])=>`<option value="${k}" ${(settings.sens||'high')===k?'selected':''}>${v.label}</option>`).join('')}</select><div class="hint" id="s-sens-h">${(SENS[settings.sens]||SENS.high).hint}</div></div>`:'';
+  const sensF=localModel?`<div class="field"><label for="s-sens">حساسية الاكتشاف التلقائي</label><select class="inp" id="s-sens">${Object.entries(SENS).map(([k,v])=>`<option value="${k}" ${(settings.sens||'high')===k?'selected':''}>${v.label}</option>`).join('')}</select><div class="hint" id="s-sens-h">${(SENS[settings.sens]||SENS.high).hint}</div></div>`:'';
   setTimeout(()=>{const sl=document.getElementById('s-sens');if(sl)sl.onchange=()=>{document.getElementById('s-sens-h').textContent=SENS[sl.value].hint}},0);
   const acct=(!EMBED&&session)?`<div class="field"><label>الحساب</label><div class="row" style="gap:8px;align-items:center"><span>${esc(session.name||'موظف')} · ${esc({owner:'المالك',manager:'مدير',employee:'موظف'}[session.role]||session.role||'')}</span><button class="btn sm" type="button" id="s-out">تسجيل الخروج</button></div></div>`:'';
   setTimeout(()=>{const o=document.getElementById('s-out');if(o)o.onclick=signOut},0);
