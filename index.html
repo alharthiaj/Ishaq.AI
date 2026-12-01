@@ -276,6 +276,25 @@ textarea.inp{min-height:90px;resize:vertical}
 .rep-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
 @media(max-width:1000px){.rep-ws{grid-template-columns:1fr}.rep-opts{position:static}}
 
+/* pdr sizes, factors, worksheet */
+.seg.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}.seg.sizes button{display:grid;gap:0;line-height:1.25;padding:6px 4px}.seg.sizes small{font-size:10.5px;color:var(--muted);font-weight:500}
+.fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fx button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.fx button small{color:var(--muted);font-size:11px}.fx button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}.fx button[aria-pressed=true] small{color:inherit;opacity:.75}
+.fx select.sm{width:auto;min-height:32px;padding:2px 8px;font-size:12.5px;border-radius:99px}
+.pw-mini{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:4px}.pw-mini li{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line-2)}.pw-mini small{color:var(--muted);font-size:11.5px;grid-column:1}.pw-mini b{grid-row:1/3;grid-column:2;align-self:center}
+.pw-m{width:min(760px,100%)}.pw-m header small{display:block;font:500 12px var(--f-body);color:var(--muted)}
+.pw{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.pw-h{display:flex;justify-content:space-between;font-size:15px}.pw-h span{font:800 16px var(--f-display)}
+.pw small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:3px}
+.pw-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.pw-hail>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pw-hail label{display:grid;gap:2px;font-size:12px;font-weight:700}.pw-hail input{min-height:36px;padding:4px 8px}
+.pw-f{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.pw-f label{width:200px}.pw-f input{min-height:36px}
+.pw-br{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);flex:1}
+.pw-tot{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px 16px;font-weight:700}.pw-tot b{font:800 22px var(--f-display)}
+.est-t tfoot td{background:#1d2121;color:#fff;font-weight:800;padding:9px 8px;font-size:13.5px}.est-t tfoot td:last-child{font-size:15px}
+.rp-est p{font-size:12px}
+.coin{font-family:var(--f-mono);font-size:11.5px}
+@media(max-width:640px){.pw-g{grid-template-columns:1fr}.pw-hail>div{grid-template-columns:repeat(2,1fr)}.pw-f label{width:100%}}
 /* whatsapp composer */
 .wa-m{width:min(620px,100%)}
 .chk.two{grid-template-columns:1fr 1fr;gap:8px 14px}
@@ -388,7 +407,21 @@ const KIND_EN={dent:'dent',scratch:'scratch',crack:'crack',paint_chip:'paint_chi
 const SEV={light:'خفيف',medium:'متوسط',heavy:'شديد'};
 const SEV_RANK={light:1,medium:2,heavy:3};
 const SEV_COLOR={light:'#e9a23b',medium:'#e2662a',heavy:'#b8232a'};
-const SIZE={small:'صغير',medium:'متوسط',large:'كبير'};
+// dent size by the industry coin standard (Dime / Nickel / Quarter / Half-dollar, then oversized)
+const SIZE={dime:'حتى ٢ سم',nickel:'٢–٢٫٤ سم',quarter:'٢٫٤–٣ سم',half:'٣–٤ سم',os:'٤–٦ سم (كبير)',dos:'أكبر من ٦ سم'};
+const SIZE_COIN={dime:'Dime',nickel:'Nickel',quarter:'Quarter',half:'Half',os:'OS',dos:'DOS'};
+const SIZE3={dime:'small',nickel:'small',quarter:'medium',half:'medium',os:'large',dos:'large'};
+const LEGACY_SIZE={small:'nickel',medium:'half',large:'os'};
+const normSize=v=>SIZE[v]?v:(LEGACY_SIZE[v]||'quarter');
+// what makes the same dent harder (Kordon / insurer standards), and panel-level work
+const FACTORS={bodyline:'على خط تصميم',edge:'على حافة أو زاوية',crease:'تكسّر أو خط ممتد',deep:'عميق أو مشدود',access:'وصول صعب (سحب بالغراء)'};
+const MATERIAL={steel:'حديد عادي',hss:'حديد عالي الصلابة',alu:'ألمنيوم'};
+const RI={door_trim:'فك تلبيسة الباب',headliner:'فك بطانة السقف',sunroof:'فك فتحة السقف',hood_liner:'فك عازل الكبوت',trunk_liner:'فك تلبيسة الشنطة',tail_light:'فك الشمعة الخلفية',head_light:'فك الشمعة الأمامية',fender_liner:'فك بطانة الرفرف',mirror:'فك المراية',moulding:'فك الربل أو الكروم',bumper:'فك الصدام'};
+const PANEL_RI={fl_door:['door_trim','mirror','moulding'],fr_door:['door_trim','mirror','moulding'],rl_door:['door_trim','moulding'],rr_door:['door_trim','moulding'],roof:['headliner','sunroof','moulding'],hood:['hood_liner'],trunk:['trunk_liner','tail_light'],fl_fender:['fender_liner','head_light'],fr_fender:['fender_liner','head_light'],rl_quarter:['tail_light','fender_liner','trunk_liner'],rr_quarter:['tail_light','fender_liner','trunk_liner'],front_bumper:['bumper'],rear_bumper:['bumper']};
+const PDR_DEF={size:{dime:150,nickel:200,quarter:250,half:300,os:450,dos:700},addl:50,hail:{dime:40,nickel:50,quarter:65,half:85},
+  factors:{bodyline:25,edge:20,crease:35,deep:25,access:15},cap:75,material:{steel:0,hss:20,alu:25},
+  ri:{door_trim:100,headliner:300,sunroof:200,hood_liner:40,trunk_liner:60,tail_light:50,head_light:80,fender_liner:60,mirror:50,moulding:50,bumper:150},min:150};
+const pdrCfg=()=>{const c=settings.pdr||{};return {size:{...PDR_DEF.size,...c.size},addl:c.addl??PDR_DEF.addl,hail:{...PDR_DEF.hail,...c.hail},factors:{...PDR_DEF.factors,...c.factors},cap:c.cap??PDR_DEF.cap,material:{...PDR_DEF.material,...c.material},ri:{...PDR_DEF.ri,...c.ri},min:c.min??PDR_DEF.min}};
 const PDR={possible:'مناسب لـ PDR',inspection:'يحتاج معاينة',unlikely:'سمكرة تقليدية'};
 const PDR_CLS={possible:'b-ok',inspection:'b-warn',unlikely:'b-bad'};
 const PANELS={front_bumper:'الصدام الأمامي',hood:'الكبوت',windshield:'الزجاج الأمامي',roof:'السقف',rear_glass:'الزجاج الخلفي',trunk:'الشنطة',rear_bumper:'الصدام الخلفي',fl_fender:'الرفرف الأمامي الأيسر',fr_fender:'الرفرف الأمامي الأيمن',fl_door:'الباب الأمامي الأيسر',fr_door:'الباب الأمامي الأيمن',rl_door:'الباب الخلفي الأيسر',rr_door:'الباب الخلفي الأيمن',rl_quarter:'الرفرف الخلفي الأيسر',rr_quarter:'الرفرف الخلفي الأيمن',headlight_l:'الشمعة الأمامية اليسرى',headlight_r:'الشمعة الأمامية اليمنى',taillight_l:'الشمعة الخلفية اليسرى',taillight_r:'الشمعة الخلفية اليمنى',mirror_l:'المراية اليسرى',mirror_r:'المراية اليمنى',unknown:'غير محدد'};
@@ -583,7 +616,7 @@ async function analyze(photos){
           if(!Array.isArray(d.bbox)||d.bbox.length!==4)continue;
           let [x0,y0,x1,y1]=d.bbox.map(v=>clamp(v/10));if(x1<x0)[x0,x1]=[x1,x0];if(y1<y0)[y0,y1]=[y1,y0];
           if(x1-x0<.8||y1-y0<.8)continue;
-          const nd={id:uid(),kind:KINDS[d.kind]?d.kind:'other',panel:PANELS[d.panel]?d.panel:'unknown',severity:SEV[d.severity]?d.severity:'light',size:SIZE[d.size]?d.size:'small',pdr:PDR[d.pdr]?d.pdr:'inspection',paintIntact:d.paint_intact!==false,x0,y0,x1,y1,conf:Math.round((+d.confidence||0)*100),note:d.note||'',source:'ai'};
+          const nd={id:uid(),kind:KINDS[d.kind]?d.kind:'other',panel:PANELS[d.panel]?d.panel:'unknown',severity:SEV[d.severity]?d.severity:'medium',size:normSize(d.size),pdr:PDR[d.pdr]?d.pdr:'inspection',paintIntact:d.paint_intact!==false,x0,y0,x1,y1,conf:Math.round((+d.confidence||0)*100),note:d.note||'',source:'ai'};
           if(p.damages.some(o=>o.kind===nd.kind&&iou(o,nd)>.55))continue;
           p.damages.push(nd);added++;
         }
@@ -666,7 +699,7 @@ async function analyzeLocal(photos){
       for(const b of await detectLocal(p)){
         if(b.x1-b.x0<.8||b.y1-b.y0<.8)continue;
         const area=(b.x1-b.x0)*(b.y1-b.y0)/100;
-        const nd={id:uid(),aiKind:KINDS[b.kind]?b.kind:'other',model:localModel.version||'',kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view,b),severity:area>6?'heavy':area>1.5?'medium':'light',size:area>6?'large':area>1.5?'medium':'small',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
+        const nd={id:uid(),aiKind:KINDS[b.kind]?b.kind:'other',model:localModel.version||'',kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view,b),severity:'medium',size:area>6?'half':'quarter',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
         if(p.damages.some(o=>o.kind===nd.kind&&iou(o,nd)>.55))continue;
         p.damages.push(nd);added++;
       }
@@ -676,17 +709,41 @@ async function analyzeLocal(photos){
   busy(false);render();
 }
 /* ---------- estimate ---------- */
+function panelWork(id){insp.pw??={};return insp.pw[id]??={mat:'steel',ri:[],extra:{dime:0,nickel:0,quarter:0,half:0},adj:0}}
 function estimate(){
-  let total=0,lines=[],conventional=0;
+  // PDR worksheet: per part, first dent at full price, each extra dent on the same part at the "additional dent" rate,
+  // difficulty factors per dent (capped), counted hail dents, then ONE material markup per part, then R&I and adjustments.
+  const C=pdrCfg(),R=x=>Math.round(x/5)*5;let total=0,conventional=0;const lines=[],panels={};
+  const P=id=>panels[id]??={panel:id,dents:[],otherN:0,other:0,extraN:0,extraV:0,base:0,fx:0,mat:0,matKey:'steel',ri:[],riV:0,adj:0,total:0};
   for(const d of allDamages()){
     if(d.pdr==='unlikely'||d.kind==='crack'){conventional++;continue}
-    const base=(settings.prices[d.kind]||DEFAULT_PRICES.other)[d.size]||0;const v=Math.round(base*(SEV_FACTOR[d.severity]||1)/5)*5;total+=v;lines.push({d,v});
+    const pn=P(d.panel);
+    if(d.kind==='dent'||d.kind==='hail'){pn.dents.push(d)}
+    else{const v=R(((settings.prices[d.kind]||DEFAULT_PRICES.other)[SIZE3[normSize(d.size)]]||0)*(SEV_FACTOR[d.severity]||1));pn.other+=v;pn.otherN++;lines.push({d,v})}
   }
-  return {total,lines,conventional};
+  for(const [id,w] of Object.entries(insp.pw||{})){const n=Object.values(w.extra||{}).reduce((a,b)=>a+(+b||0),0);if(n||(w.ri||[]).length||+w.adj)P(id)}
+  for(const pn of Object.values(panels)){
+    const w=(insp.pw||{})[pn.panel]||{};
+    pn.dents.sort((a,b)=>C.size[normSize(b.size)]-C.size[normSize(a.size)]).forEach((d,i)=>{
+      const base=C.size[normSize(d.size)]*(i?C.addl/100:1),fp=Math.min(C.cap,(d.f||[]).reduce((a,k)=>a+(C.factors[k]||0),0))/100;
+      const v=R(base*(1+fp));pn.base+=R(base);pn.fx+=v-R(base);lines.push({d,v})});
+    for(const [k,n] of Object.entries(w.extra||{})){if(+n>0){pn.extraN+=+n;pn.extraV+=n*(C.hail[k]||0)}}
+    const sub=pn.base+pn.fx+pn.extraV+pn.other;pn.matKey=w.mat||'steel';pn.mat=R(sub*(C.material[pn.matKey]||0)/100);
+    pn.ri=(w.ri||[]).filter(k=>RI[k]);pn.riV=pn.ri.reduce((a,k)=>a+(C.ri[k]||0),0);pn.adj=+w.adj||0;
+    pn.total=Math.max(0,sub+pn.mat+pn.riV+pn.adj);total+=pn.total}
+  const list=Object.values(panels).filter(x=>x.total>0).sort((a,b)=>b.total-a.total);
+  const minUp=total>0&&total<C.min?C.min-total:0;
+  return {total:total+minUp,minUp,lines,panels:list,conventional};
 }
+// Arabic counted noun: ١ ضرر، ٢ ضرران، ٣–١٠ أضرار، ١١+ ضرراً
+function countWord(n,[one,two,few,many]){return n===1?`${one} واحد`.replace('طعجة واحد','طعجة واحدة'):n===2?two:`${arNum(n)} ${n<=10?few:many}`}
+const dentsW=n=>countWord(n,['طعجة','طعجتان','طعجات','طعجة']), dmgW=n=>countWord(n,['ضرر','ضرران','أضرار','ضرراً']);
+const pnCount=x=>{const d=x.dents.length+x.extraN;return [d?dentsW(d):'',x.otherN?(d?'+ ':'')+dmgW(x.otherN)+(d?' أخرى':''):''].filter(Boolean).join(' ')||'—'};
+function sizesText(arr){const c={};for(const d of arr){const k=normSize(d.size);c[k]=(c[k]||0)+1}return Object.entries(c).map(([k,n])=>`${arNum(n)}× ${SIZE_COIN[k]}`).join('، ')}
 
 /* ---------- render: shell ---------- */
 function render(){
+  if(insp)for(const p of insp.photos)for(const d of p.damages){if(!SIZE[d.size])d.size=normSize(d.size)}
   if(insp&&!insp.reviewer&&settings.tech&&insp.status!=='final')insp.reviewer=settings.tech;
   $('#ref-top').textContent=insp.ref;
   const pill=$('#status-pill');pill.textContent=insp.status==='final'?'معتمد':'مسودة';pill.className='pill '+insp.status;
@@ -835,7 +892,10 @@ function renderDamage(){
     <section class="card"><div class="card-h"><h3>كل الأضرار ${mapFilter?'· '+esc(PANELS[mapFilter]):''}</h3><span class="badge b-mute num">${list.length}</span></div>
      ${list.length?`<ul class="dlist">${list.map(d=>{const n=all.indexOf(all.find(x=>x.id===d.id))+1;return `<li><button class="ditem" data-dmg="${d.id}" data-ph="${d.photo.id}" aria-current="${d.id===curDmg}"><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${n}</span><span><b>${KINDS[d.kind]} · ${PANELS[d.panel]}</b><small>${SEV[d.severity]} · ${SIZE[d.size]}${d.source==='ai'?` · اقتراح AI ${d.conf?d.conf+'%':''}`:''}</small></span><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></button></li>`}).join('')}</ul>`:`<div class="empty" style="padding:22px">لا توجد أضرار ${mapFilter?'على هذه القطعة':'مسجّلة بعد'}.</div>`}
     </section>
-    <section class="card"><div class="card-h"><h3>التقدير الداخلي</h3><span class="badge b-mute">للورشة فقط</span></div><div class="card-b"><b style="font:800 22px var(--f-display)">${sar(est.total)}</b><div class="hint">تقديري حسب جدول الأسعار في الإعدادات${est.conventional?` · ${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية غير محسوب`:''}</div></div></section>
+    <section class="card"><div class="card-h"><h3>ورقة تسعير PDR</h3><span class="badge b-mute">للورشة</span></div><div class="card-b"><b style="font:800 22px var(--f-display)">${sar(est.total)}</b>
+     ${est.panels.length?`<ul class="pw-mini">${est.panels.map(x=>`<li><span>${esc(PANELS[x.panel]||x.panel)}</span><small>${pnCount(x)}${x.matKey!=='steel'?' · '+MATERIAL[x.matKey]:''}${x.ri.length?' · فك وتركيب':''}</small><b class="num">${sar(x.total)}</b></li>`).join('')}</ul>`:''}
+     <div class="hint">${est.conventional?`${arNum(est.conventional)} ضرر سمكرة تقليدية غير محسوب · `:''}${est.minUp?`يشمل الحد الأدنى للخدمة · `:''}المقاس والعوامل من بطاقة كل ضرر.</div>
+     <button class="btn sm" id="btn-pw" style="margin-top:10px;width:100%;justify-content:center">${ICON.box}فتح ورقة التسعير (المواد، الفك والتركيب، عدّاد البرد)</button></div></section>
    </aside>
   </div>`;
   bindDamage();renderFoot();
@@ -854,7 +914,8 @@ function editorHTML(p){
    <div class="row"><div class="field"><label for="d-kind">النوع</label><select class="inp" id="d-kind">${opt(KINDS,d.kind)}</select></div>
    <div class="field"><label for="d-panel">القطعة</label><select class="inp" id="d-panel">${opt(PANELS,d.panel)}</select></div></div>
    <div class="field"><label>الشدة</label><div class="seg" id="d-sev">${Object.entries(SEV).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===d.severity}">${l}</button>`).join('')}</div></div>
-   <div class="field"><label>الحجم</label><div class="seg" id="d-size">${Object.entries(SIZE).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===d.size}">${l}</button>`).join('')}</div></div>
+   <div class="field"><label>المقاس <span class="hint" style="font-weight:400">(معيار العملات العالمي)</span></label><div class="seg sizes" id="d-size">${Object.entries(SIZE).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===normSize(d.size)}"><b>${SIZE_COIN[k]}</b><small>${l}</small></button>`).join('')}</div></div>
+   ${d.kind==='dent'||d.kind==='hail'?`<div class="field"><label>عوامل الصعوبة</label><div class="fx" id="d-fx">${Object.entries(FACTORS).map(([k,l])=>`<button data-f="${k}" aria-pressed="${(d.f||[]).includes(k)}">${l}<small>+${arNum(pdrCfg().factors[k])}٪</small></button>`).join('')}</div></div>`:''}
    <div class="field"><label>طريقة الإصلاح المقترحة</label><div class="seg" id="d-pdr">${Object.entries(PDR).map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===d.pdr}">${l}</button>`).join('')}</div></div>
    <div class="field"><label for="d-note">ملاحظة</label><textarea class="inp" id="d-note" style="min-height:64px">${esc(d.note)}</textarea></div>
    <button class="btn" id="d-del" style="color:var(--bad)">${ICON.trash}حذف الضرر</button>
@@ -875,6 +936,8 @@ function bindDamage(){
     if(t.closest('#btn-draw-cta')){drawMode=true;curDmg=null;renderDamage();$('#stage')?.scrollIntoView({block:'center',behavior:'smooth'});return}
     if(t.closest('#btn-ai-one')){analyze([p]);return}
     if(t.closest('#btn-rev')){p.reviewed=!p.reviewed;persist();if(p.reviewed){const nx=mainPhotos().find(x=>!x.reviewed);toast(nx?'تم اعتماد الصورة. الصورة التالية جاهزة.':'تمت مراجعة كل الصور.');if(nx){curPhoto=nx.id;curDmg=null}}renderDamage();return}
+    const fxb=t.closest('#d-fx [data-f]');if(fxb){const d=p.damages.find(x=>x.id===curDmg);const f=new Set(d.f||[]);f.has(fxb.dataset.f)?f.delete(fxb.dataset.f):f.add(fxb.dataset.f);d.f=[...f];persist();renderDamage();return}
+    if(t.closest('#btn-pw')){openWorksheet();return}
     if(t.closest('#d-del')){removeDamage(p,curDmg);curDmg=null;persist();renderDamage();return}
     const sg=t.closest('#d-sev [data-v],#d-size [data-v],#d-pdr [data-v]');if(sg){const d=p.damages.find(x=>x.id===curDmg);const key={'d-sev':'severity','d-size':'size','d-pdr':'pdr'}[sg.parentElement.id];d[key]=sg.dataset.v;d.source=d.source==='ai'?'ai-edited':d.source;persist();renderDamage();return}
   };
@@ -901,7 +964,7 @@ function bindDamage(){
   };
   stage.onpointerup=e=>{if(!st)return;const b=pt(e);
     if(st.mode==='draw'){$('#tmpbox')?.remove();const x0=Math.min(st.a.x,b.x),y0=Math.min(st.a.y,b.y),x1=Math.max(st.a.x,b.x),y1=Math.max(st.a.y,b.y);
-      if(x1-x0>1.2&&y1-y0>1.2){const guess=mapFilter||guessPanel(p.view,{x0,y0,x1,y1});const d={id:uid(),kind:'dent',panel:guess,severity:'light',size:'small',pdr:'possible',paintIntact:true,x0,y0,x1,y1,conf:0,note:'',source:'manual'};p.damages.push(d);curDmg=d.id;drawMode=false;persist();st=null;renderDamage();toast('أضيف الضرر. حدّد نوعه وشدته من اللوحة الجانبية.');return}}
+      if(x1-x0>1.2&&y1-y0>1.2){const guess=mapFilter||guessPanel(p.view,{x0,y0,x1,y1});const d={id:uid(),kind:'dent',panel:guess,severity:'light',size:'nickel',pdr:'possible',paintIntact:true,x0,y0,x1,y1,conf:0,note:'',source:'manual'};p.damages.push(d);curDmg=d.id;drawMode=false;persist();st=null;renderDamage();toast('أضيف الضرر. حدّد نوعه وشدته من اللوحة الجانبية.');return}}
     else if(st.moved){if(st.d.source==='ai')st.d.source='ai-edited';persist()}
     st=null;
   };
@@ -962,8 +1025,8 @@ async function sendToJob(){
   for(const p of list){const blob=await (await fetch(p.src)).blob();
     const annotated=p.damages.length?await annotate(p):null;
     photos.push({view:p.view,label:VIEW_LABEL[p.view]||'',blob,annotated,w:p.w||0,h:p.h||0,reviewed:!!p.reviewed,
-      damages:p.damages.map(d=>({kind:d.kind,panel:d.panel,size:d.size,severity:d.severity,pdr:d.pdr,conf:d.conf||null,source:d.source||'manual',note:d.note||'',box:[d.x0,d.y0,d.x1,d.y1].map(v=>+(+v).toFixed(2))}))})}
-  const msg={type:'ishaq-vision-result',v:1,job:insp.job||'',newJob:!!insp.newJob,ref:insp.ref,vehicle:insp.vehicle,customer:{name:insp.customer.name||'',phone:insp.customer.phone||''},summary:insp.summary||summaryText(),photos,model:localModel?localModel.version:''};
+      damages:p.damages.map(d=>({kind:d.kind,panel:d.panel,size:SIZE3[normSize(d.size)]||'medium',coin:normSize(d.size),factors:d.f||[],severity:d.severity,pdr:d.pdr,conf:d.conf||null,source:d.source||'manual',note:d.note||'',box:[d.x0,d.y0,d.x1,d.y1].map(v=>+(+v).toFixed(2))}))})}
+  const msg={type:'ishaq-vision-result',v:1,job:insp.job||'',newJob:!!insp.newJob,ref:insp.ref,vehicle:insp.vehicle,customer:{name:insp.customer.name||'',phone:insp.customer.phone||''},summary:insp.summary||summaryText(),estimate:(()=>{const e=estimate();return e.total?{total:e.total,panels:e.panels.map(x=>({panel:x.panel,dents:x.dents.length+x.extraN,material:x.matKey,ri:x.ri,total:x.total}))}:null})(),photos,model:localModel?localModel.version:''};
   let acked=false;const onAck=e=>{if(!PARENT_ORIGINS.includes(e.origin)||!e.data||e.data.type!=='ishaq-vision-ack')return;acked=true;window.removeEventListener('message',onAck);
     if(btn){btn.disabled=false;btn.innerHTML=ICON.ok+(e.data.ok?'تم الإرسال':'أعد الإرسال')}toast(e.data.ok?`تمت إضافة ${arNum(e.data.photos||0)} صورة و${arNum(e.data.marks||0)} علامة إلى أمر العمل.`:('تعذر الإرسال: '+(e.data.error||'')))};
   window.addEventListener('message',onAck);
@@ -1073,15 +1136,19 @@ function renderReport(){
    <div class="rp-overview"><div class="carmap">${carMapSVG()}${legendHTML}</div><div><div class="rp-sum">${esc(insp.summary||autoSum)}</div>
     <h3 class="rp-h3">الإجراء الموصى به</h3><ul class="rp-recs">${recs.map(r=>`<li>${r}</li>`).join('')}</ul></div></div>`:''}
    ${insp.note?`<div class="rp-note"><b>ملاحظات الاستلام:</b> ${esc(insp.note)}</div>`:''}
-   ${o.table?`<h2><span class="sn">٣</span>تفاصيل الأضرار حسب القطعة</h2>
-   ${all.length?`<table class="rtable"><thead><tr><th>#</th><th>النوع</th><th>الشدة</th><th>الحجم</th><th>الإصلاح المقترح</th><th>الصورة</th>${internal?'<th>المصدر</th>':''}${showEst&&internal?'<th>السعر</th>':''}</tr></thead>
-    ${gList.map(([pn,arr])=>`<tbody><tr class="grp"><td colspan="${6+(internal?1:0)+(showEst&&internal?1:0)}">${esc(PANELS[pn]||pn)} <small>· ${arNum(arr.length)} ${arr.length===1?'ضرر':'أضرار'}</small></td></tr>${arr.map(({d,n})=>`<tr><td><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${arNum(n)}</span></td><td>${KINDS[d.kind]}${d.note?`<div class="tn">${esc(d.note)}</div>`:''}</td><td><span class="sev" style="--c:${SEV_COLOR[d.severity]}">${SEV[d.severity]}</span></td><td>${SIZE[d.size]}</td><td><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></td><td>${thumb(d.photo)}</td>${internal?`<td class="tn">${d.source==='manual'?'الفاحص':`AI${d.conf?' '+arNum(d.conf)+'٪':''}${d.source==='ai-edited'?' · معدّل':''}`}</td>`:''}${showEst&&internal?`<td class="num">${lineV.has(d.id)?sar(lineV.get(d.id)):'—'}</td>`:''}</tr>`).join('')}</tbody>`).join('')}</table>`:'<p>لا توجد أضرار مسجّلة.</p>'}`:''}
-   ${showEst?`<div class="rp-est"><div><small>التكلفة التقديرية للإصلاح بدون رش</small><b class="num">${sar(est.total)}</b></div><p>${est.conventional?`${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية غير مشمول ويُسعّر بعد المعاينة. `:''}التقدير مبدئي من الصور وصالح ${arNum(o.valid)} أيام من تاريخ التقرير، والسعر النهائي بعد الفحص في الورشة.</p></div>`:''}
-   ${o.crops&&all.length?`<h2 class="pb"><span class="sn">٤</span>الأضرار عن قرب</h2>
-   <div class="rp-crops">${all.map((d,i)=>`<figure class="crop" id="dm-${d.id}"><div class="cimg"><img data-crop="${d.id}" alt="ضرر ${i+1}"><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${arNum(i+1)}</span></div><figcaption><b>${PANELS[d.panel]} · ${KINDS[d.kind]}</b><span>${SEV[d.severity]} · ${SIZE[d.size]} · <i class="pd ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</i></span><span>من ${thumb(d.photo)} · ${esc(VIEW_LABEL[d.photo.view]||'')}</span></figcaption></figure>`).join('')}</div>`:''}
-   ${o.photos?`<h2 class="pb"><span class="sn">٥</span>صور الفحص</h2>
+   ${showEst?`<h2><span class="sn">٣</span>التقدير المبدئي للإصلاح بدون رش</h2>
+   <table class="rtable est-t"><thead><tr><th>القطعة</th><th>العدد</th><th>المقاسات</th><th>إضافات</th><th>المبلغ</th></tr></thead><tbody>${est.panels.map(x=>{const adds=[...new Set(x.dents.flatMap(d=>d.f||[]))].map(k=>FACTORS[k]);if(x.matKey!=='steel')adds.push(MATERIAL[x.matKey]);x.ri.forEach(k=>adds.push(RI[k]));
+     return `<tr><td><b>${esc(PANELS[x.panel]||x.panel)}</b></td><td>${pnCount(x)}</td><td class="tn">${[sizesText(x.dents),x.extraN?`${arNum(x.extraN)} بالعدّ`:''].filter(Boolean).join(' + ')||'—'}</td><td class="tn">${adds.join('، ')||'—'}${internal&&(x.fx||x.mat||x.riV||x.adj)?`<div>${[x.fx?'صعوبة '+sar(x.fx):'',x.mat?'مادة '+sar(x.mat):'',x.riV?'فك '+sar(x.riV):'',x.adj?'تعديل '+sar(x.adj):''].filter(Boolean).join(' · ')}</div>`:''}</td><td class="num"><b>${sar(x.total)}</b></td></tr>`}).join('')}
+    ${est.minUp?`<tr><td colspan="4">استكمال الحد الأدنى للخدمة</td><td class="num">${sar(est.minUp)}</td></tr>`:''}</tbody><tfoot><tr><td colspan="4">الإجمالي التقديري</td><td class="num">${sar(est.total)}</td></tr></tfoot></table>
+   <div class="rp-est"><p>${est.conventional?`${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية غير مشمول ويُسعّر بعد المعاينة. `:''}الأولى في كل قطعة بالسعر الكامل والطعجات الإضافية بنفس القطعة بسعر مخفّض. التقدير مبدئي من الصور وصالح ${arNum(o.valid)} أيام، والسعر النهائي بعد الفحص تحت الإضاءة في الورشة.</p></div>`:''}
+   ${o.table?`<h2><span class="sn">${showEst?"٤":"٣"}</span>تفاصيل الأضرار حسب القطعة</h2>
+   ${all.length?`<table class="rtable"><thead><tr><th>#</th><th>النوع</th><th>الشدة</th><th>المقاس</th><th>الإصلاح المقترح</th><th>الصورة</th>${internal?'<th>المصدر</th>':''}${showEst&&internal?'<th>السعر</th>':''}</tr></thead>
+    ${gList.map(([pn,arr])=>`<tbody><tr class="grp"><td colspan="${6+(internal?1:0)+(showEst&&internal?1:0)}">${esc(PANELS[pn]||pn)} <small>· ${arNum(arr.length)} ${arr.length===1?'ضرر':'أضرار'}</small></td></tr>${arr.map(({d,n})=>`<tr><td><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${arNum(n)}</span></td><td>${KINDS[d.kind]}${d.note?`<div class="tn">${esc(d.note)}</div>`:''}</td><td><span class="sev" style="--c:${SEV_COLOR[d.severity]}">${SEV[d.severity]}</span></td><td><b class="coin">${SIZE_COIN[normSize(d.size)]}</b> <small class="tn">${SIZE[normSize(d.size)]}</small>${(d.f||[]).length?`<div class="tn">${d.f.map(k=>FACTORS[k]).join('، ')}</div>`:''}</td><td><span class="badge ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</span></td><td>${thumb(d.photo)}</td>${internal?`<td class="tn">${d.source==='manual'?'الفاحص':`AI${d.conf?' '+arNum(d.conf)+'٪':''}${d.source==='ai-edited'?' · معدّل':''}`}</td>`:''}${showEst&&internal?`<td class="num">${lineV.has(d.id)?sar(lineV.get(d.id)):'—'}</td>`:''}</tr>`).join('')}</tbody>`).join('')}</table>`:'<p>لا توجد أضرار مسجّلة.</p>'}`:''}
+   ${o.crops&&all.length?`<h2 class="pb"><span class="sn">${showEst?"٥":"٤"}</span>الأضرار عن قرب</h2>
+   <div class="rp-crops">${all.map((d,i)=>`<figure class="crop" id="dm-${d.id}"><div class="cimg"><img data-crop="${d.id}" alt="ضرر ${i+1}"><span class="dn" style="--c:${SEV_COLOR[d.severity]}">${arNum(i+1)}</span></div><figcaption><b>${PANELS[d.panel]} · ${KINDS[d.kind]}</b><span>${SEV[d.severity]} · ${SIZE_COIN[normSize(d.size)]} ${SIZE[normSize(d.size)]} · <i class="pd ${PDR_CLS[d.pdr]}">${PDR[d.pdr]}</i></span><span>من ${thumb(d.photo)} · ${esc(VIEW_LABEL[d.photo.view]||'')}</span></figcaption></figure>`).join('')}</div>`:''}
+   ${o.photos?`<h2 class="pb"><span class="sn">${showEst?"٦":"٥"}</span>صور الفحص</h2>
    <div class="rp-photos">${photos.map(p=>`<figure class="rp-photo" id="ph-${p.id}"><div class="stage"><img src="${p.src}" alt="">${boxesHTML(p,false)}</div><figcaption><span><b>صورة ${arNum(phNo.get(p.id))}</b> · ${esc(VIEW_LABEL[p.view]||'')}</span><span>${p.damages.length?p.damages.map(d=>`<a class="dn sm" href="#dm-${d.id}" style="--c:${SEV_COLOR[d.severity]}">${arNum(all.findIndex(x=>x.id===d.id)+1)}</a>`).join(''):'<i class="clean">لا أضرار</i>'}</span></figcaption></figure>`).join('')||'<p>لا توجد صور.</p>'}</div>`:''}
-   ${o.ba&&(before.length||after.length)?`<h2 class="pb"><span class="sn">٦</span>قبل وبعد الإصلاح</h2><div class="rp-ba">${before.map((b,i)=>`<figure><img src="${b.src}" alt="قبل"><figcaption>قبل</figcaption></figure>${after[i]?`<figure><img src="${after[i].src}" alt="بعد"><figcaption>بعد</figcaption></figure>`:'<div></div>'}`).join('')}${after.slice(before.length).map(a=>`<div></div><figure><img src="${a.src}" alt="بعد"><figcaption>بعد</figcaption></figure>`).join('')}</div>`:''}
+   ${o.ba&&(before.length||after.length)?`<h2 class="pb"><span class="sn">${showEst?"٧":"٦"}</span>قبل وبعد الإصلاح</h2><div class="rp-ba">${before.map((b,i)=>`<figure><img src="${b.src}" alt="قبل"><figcaption>قبل</figcaption></figure>${after[i]?`<figure><img src="${after[i].src}" alt="بعد"><figcaption>بعد</figcaption></figure>`:'<div></div>'}`).join('')}${after.slice(before.length).map(a=>`<div></div><figure><img src="${a.src}" alt="بعد"><figcaption>بعد</figcaption></figure>`).join('')}</div>`:''}
    ${o.terms?`<div class="rp-terms"><b>ملاحظات وشروط</b><ol>
     <li>هذا التقرير مبني على الصور والفحص الظاهري وقت الفحص، ولا يشمل الأجزاء الميكانيكية أو ما تحت الدهان.</li>
     <li>مناسبة الإصلاح بدون رش (PDR) تتأكد بعد فحص السيارة تحت لوح الإضاءة في الورشة.</li>
@@ -1118,7 +1185,7 @@ function waText(x,w){
   if(w.greet)L.push(`السلام عليكم${c.name?' أ. '+c.name.trim().split(/\s+/)[0]:''} 👋`,'شكراً لاختيارك *إسحاق PDR* لإصلاح الصدمات بدون رش.','');
   if(w.type==='estimate'){
     L.push(`*عرض سعر مبدئي* · ${insp.ref}`,car,'');
-    if(estOn){gList.forEach(([pn,arr])=>{const t=arr.reduce((a,{d})=>a+(est.lines.find(l=>l.d.id===d.id)?.v||0),0);if(t)L.push(`▪️ ${PANELS[pn]||pn}: ${sar(t)}`)});
+    if(estOn){est.panels.forEach(x=>L.push(`▪️ ${PANELS[x.panel]||x.panel}: ${pnCount(x)} · *${sar(x.total)}*`));if(est.minUp)L.push(`▪️ استكمال الحد الأدنى للخدمة: ${sar(est.minUp)}`);
       L.push('',`*الإجمالي التقديري: ${sar(est.total)}*`);if(est.conventional)L.push(`(${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية يُسعّر بعد المعاينة)`);
       L.push(`صالح ${arNum(o.valid)} أيام، والسعر النهائي بعد الفحص في الورشة.`)}
     else L.push('التسعير النهائي بعد معاينة السيارة في الورشة.');
@@ -1186,6 +1253,38 @@ function openWa(x){
     catch(e){if(e&&e.name!=='AbortError')toast('تعذرت المشاركة: '+(e.message||e),true)}
     sh.disabled=false;sh.innerHTML=old};
 }
+/* ---------- PDR worksheet (per part) ---------- */
+function openWorksheet(){
+  const C=pdrCfg(),sc=document.createElement('div');sc.className='modal-s';
+  const used=()=>{const ids=new Set(allDamages().filter(d=>d.panel!=='unknown').map(d=>d.panel));for(const k of Object.keys(insp.pw||{}))ids.add(k);return [...ids].filter(k=>PANELS[k])};
+  const draw=()=>{const est=estimate(),byId=Object.fromEntries(est.panels.map(x=>[x.panel,x]));const ids=used();
+    sc.innerHTML=`<div class="modal pw-m" role="dialog" aria-modal="true" aria-label="ورقة تسعير PDR"><header>ورقة تسعير PDR <small>حسب القطعة · معايير التسعير العالمية</small></header><div class="body">
+    ${ids.map(id=>{const w=panelWork(id),x=byId[id],ds=allDamages().filter(d=>d.panel===id&&d.pdr!=='unlikely'&&d.kind!=='crack');const ri=[...new Set([...(PANEL_RI[id]||[]),...w.ri])];
+      return `<section class="pw" data-pn="${id}"><div class="pw-h"><b>${esc(PANELS[id])}</b><span class="num">${sar(x?x.total:0)}</span></div>
+      <div class="pw-g"><div><small>المرسومة على الصور</small><span>${ds.length?`${arNum(ds.length)} · ${sizesText(ds)}`:'—'}</span></div>
+       <div><small>المادة</small><select class="inp" data-mat>${Object.entries(MATERIAL).map(([k,l])=>`<option value="${k}" ${w.mat===k?'selected':''}>${l}${C.material[k]?` (+${arNum(C.material[k])}٪)`:''}</option>`).join('')}</select></div></div>
+      <div class="pw-hail"><small>طعجات إضافية بالعدّ (برد أو نقرات صغيرة غير مرسومة)</small><div>${Object.keys(C.hail).map(k=>`<label><span>${SIZE_COIN[k]}</span><input class="inp num" type="number" min="0" inputmode="numeric" data-x="${k}" value="${+w.extra[k]||''}" placeholder="0"></label>`).join('')}</div></div>
+      <div class="pw-ri"><small>فك وتركيب (R&I)</small><div class="fx">${ri.map(k=>`<button type="button" data-ri="${k}" aria-pressed="${w.ri.includes(k)}">${RI[k]}<small>${sar(C.ri[k])}</small></button>`).join('')}<select class="inp sm" data-riadd><option value="">+ بند آخر</option>${Object.entries(RI).filter(([k])=>!ri.includes(k)).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div></div>
+      <div class="pw-f"><label><small>تعديل يدوي (ر.س، بالسالب للخصم)</small><input class="inp num" type="number" inputmode="numeric" data-adj value="${+w.adj||''}" placeholder="0"></label>
+       ${x?`<div class="pw-br"><span>الطعجات ${sar(x.base)}</span>${x.fx?`<span>عوامل الصعوبة ${sar(x.fx)}</span>`:''}${x.extraV?`<span>بالعدّ ${sar(x.extraV)}</span>`:''}${x.other?`<span>أضرار أخرى ${sar(x.other)}</span>`:''}${x.mat?`<span>المادة ${sar(x.mat)}</span>`:''}${x.riV?`<span>فك وتركيب ${sar(x.riV)}</span>`:''}${x.adj?`<span>تعديل ${sar(x.adj)}</span>`:''}</div>`:''}</div></section>`}).join('')}
+    <div class="pw-add"><select class="inp" data-addp><option value="">+ إضافة قطعة للتسعير (مثل السقف في حالة البرد)</option>${Object.entries(PANELS).filter(([k])=>k!=='unknown'&&!ids.includes(k)&&!/glass|windshield|light|mirror/.test(k)).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
+    <div class="pw-tot"><span>الإجمالي التقديري${est.minUp?' <small>(يشمل الحد الأدنى للخدمة)</small>':''}</span><b class="num">${sar(est.total)}</b></div>
+    ${est.conventional?`<div class="hint">${arNum(est.conventional)} ضرر يحتاج سمكرة تقليدية غير مشمول، ويُسعّر بعد المعاينة.</div>`:''}
+    </div><footer><button class="btn primary" data-x>تم</button><span class="hint" style="margin-inline-start:auto">الأسعار والنسب من الإعدادات ← تسعير PDR</span></footer></div>`};
+  draw();$('#layer').appendChild(sc);
+  const pnOf=e=>e.target.closest('[data-pn]')?.dataset.pn;
+  const keep=()=>{const y=sc.querySelector('.body')?.scrollTop||0;persist();draw();const b=sc.querySelector('.body');if(b)b.scrollTop=y};
+  sc.onclick=e=>{if(e.target===sc||e.target.closest('[data-x]')){sc.remove();render();return}
+    const r=e.target.closest('[data-ri]');if(r){const w=panelWork(pnOf(e)),k=r.dataset.ri;w.ri=w.ri.includes(k)?w.ri.filter(x=>x!==k):[...w.ri,k];keep()}};
+  sc.onchange=e=>{const t=e.target,id=pnOf(e);
+    if(t.matches('[data-addp]')&&t.value){panelWork(t.value);keep();return}
+    if(!id)return;const w=panelWork(id);
+    if(t.matches('[data-mat]'))w.mat=t.value;
+    if(t.matches('[data-x]'))w.extra[t.dataset.x]=Math.max(0,Math.min(999,+t.value||0));
+    if(t.matches('[data-adj]'))w.adj=Math.max(-99999,Math.min(99999,+t.value||0));
+    if(t.matches('[data-riadd]')&&t.value){w.ri=[...new Set([...w.ri,t.value])]}
+    keep()};
+}
 async function finalize(){
   const un=mainPhotos().filter(p=>!p.reviewed).length;
   if(!(await confirmBox('إصدار التقرير',un?`فيه ${arNum(un)} صورة لم تُراجَع بعد. إصدار التقرير يثبّته كنسخة نهائية. متابعة؟`:'سيتم تثبيت التقرير كنسخة نهائية جاهزة للطباعة والإرسال. تقدر ترجعه مسودة للتعديل.')))return;
@@ -1246,8 +1345,19 @@ function exportTraining(list){
 }
 
 /* ---------- settings ---------- */
+function pdrSettingsHTML(){const C=pdrCfg(),n=(g,k,v)=>`<input class="inp num" type="number" min="0" inputmode="numeric" data-pg="${g}" data-pk="${k}" value="${v}">`;
+  return `<div class="field"><label>تسعير PDR (معايير التسعير العالمية)</label>
+   <table class="ptable"><thead><tr><th>المقاس</th><th>أول طعجة بالقطعة</th><th>بالعدّ (برد)</th></tr></thead><tbody>${Object.keys(SIZE).map(k=>`<tr><td><b>${SIZE_COIN[k]}</b> <small class="hint">${SIZE[k]}</small></td><td>${n('size',k,C.size[k])}</td><td>${C.hail[k]!=null?n('hail',k,C.hail[k]):'—'}</td></tr>`).join('')}</tbody></table>
+   <div class="row" style="gap:10px;margin-top:8px"><label class="field" style="flex:1"><small>كل طعجة إضافية بنفس القطعة (٪ من سعرها)</small>${n('one','addl',C.addl)}</label><label class="field" style="flex:1"><small>الحد الأدنى للخدمة (ر.س)</small>${n('one','min',C.min)}</label></div>
+   <small class="hint" style="margin-top:6px">عوامل الصعوبة (٪ على الطعجة، والحد الأعلى ${arNum(C.cap)}٪)</small>
+   <table class="ptable"><tbody>${Object.entries(FACTORS).map(([k,l])=>`<tr><td>${l}</td><td>${n('factors',k,C.factors[k])}</td></tr>`).join('')}<tr><td>الحد الأعلى لمجموع العوامل</td><td>${n('one','cap',C.cap)}</td></tr></tbody></table>
+   <small class="hint" style="margin-top:6px">المادة (٪ على القطعة، إضافة واحدة فقط لكل قطعة)</small>
+   <table class="ptable"><tbody>${Object.entries(MATERIAL).filter(([k])=>k!=='steel').map(([k,l])=>`<tr><td>${l}</td><td>${n('material',k,C.material[k])}</td></tr>`).join('')}</tbody></table>
+   <small class="hint" style="margin-top:6px">الفك والتركيب R&I (ر.س)</small>
+   <table class="ptable"><tbody>${Object.entries(RI).map(([k,l])=>`<tr><td>${l}</td><td>${n('ri',k,C.ri[k])}</td></tr>`).join('')}</tbody></table></div>`}
+function savePdrSettings(sc){const c=JSON.parse(JSON.stringify(pdrCfg()));sc.querySelectorAll('[data-pg]').forEach(i=>{const v=Math.max(0,+i.value||0);if(i.dataset.pg==='one')c[i.dataset.pk]=v;else c[i.dataset.pg][i.dataset.pk]=v});settings.pdr=c}
 async function openSettings(){
-  const kinds=Object.keys(KINDS).filter(k=>k!=='crack');
+  const kinds=Object.keys(KINDS).filter(k=>!['crack','dent','hail'].includes(k));
   let all=[];try{all=await DB.all()}catch(e){}
   if(insp)all=all.filter(x=>x.id!==insp.id).concat(insp);
   const ls=learnStats(all), pct=v=>v==null?'—':arNum(v)+'٪';
@@ -1265,10 +1375,11 @@ async function openSettings(){
   const r=await modal({title:'الإعدادات',body:`${acct}${learn}${sensF}
    <div class="field"><label for="s-tech">اسم الفاحص الافتراضي</label><input class="inp" id="s-tech" value="${esc(settings.tech)}"></div>
    <div class="field"><label for="s-pin">رمز دخول التحليل</label><input class="inp num" id="s-pin" type="password" value="${esc(settings.pin)}" autocomplete="off"><span class="hint">الرمز اللي حددته في ملف إعدادات الخادم.</span></div>
-   <div class="field"><label>جدول التقدير الداخلي (ريال، للشدة الخفيفة)</label>
+   ${pdrSettingsHTML()}
+   <div class="field"><label>أضرار غير الطعجات (ريال، للشدة الخفيفة)</label>
     <table class="ptable"><thead><tr><th>النوع</th><th>صغير</th><th>متوسط</th><th>كبير</th></tr></thead><tbody>${kinds.map(k=>`<tr><td>${KINDS[k]}</td>${['small','medium','large'].map(s=>`<td><input class="inp num" data-k="${k}" data-s="${s}" inputmode="numeric" value="${(settings.prices[k]||DEFAULT_PRICES[k])[s]}"></td>`).join('')}</tr>`).join('')}</tbody></table>
-    <span class="hint">الشدة المتوسطة ×١٫٣ والشديدة ×١٫٧. الكسور لا تُسعّر تلقائياً.</span></div>`,
-   actions:[{id:'save',label:'حفظ',cls:'primary',value:s=>{const ss=s.querySelector('#s-sens');if(ss)settings.sens=ss.value;settings.tech=s.querySelector('#s-tech').value.trim();settings.pin=s.querySelector('#s-pin').value.trim();const pr=JSON.parse(JSON.stringify(settings.prices));s.querySelectorAll('[data-k]').forEach(i=>{(pr[i.dataset.k]||(pr[i.dataset.k]={}))[i.dataset.s]=Math.max(0,+i.value||0)});settings.prices=pr;saveSettings()}},{id:'no',label:'إلغاء',cls:'ghost'}]});
+    <span class="hint">للخدوش والتقشّر وغيرها: الشدة المتوسطة ×١٫٣ والشديدة ×١٫٧. الكسور لا تُسعّر تلقائياً.</span></div>`,
+   actions:[{id:'save',label:'حفظ',cls:'primary',value:s=>{const ss=s.querySelector('#s-sens');if(ss)settings.sens=ss.value;settings.tech=s.querySelector('#s-tech').value.trim();settings.pin=s.querySelector('#s-pin').value.trim();const pr=JSON.parse(JSON.stringify(settings.prices));s.querySelectorAll('[data-k]').forEach(i=>{(pr[i.dataset.k]||(pr[i.dataset.k]={}))[i.dataset.s]=Math.max(0,+i.value||0)});settings.prices=pr;savePdrSettings(s);saveSettings()}},{id:'no',label:'إلغاء',cls:'ghost'}]});
   if(r==='save'){toast('تم حفظ الإعدادات.');render()}
 }
 
