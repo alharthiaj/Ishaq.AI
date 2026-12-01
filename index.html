@@ -275,6 +275,9 @@ textarea.inp{min-height:90px;resize:vertical}
 .sens-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-inline-start:6px}.sens-chip select{border:0;background:transparent;font:inherit;color:var(--ink,inherit);padding:2px}
 body.embed #btn-hist,body.embed #btn-new,body.embed #btn-install{display:none!important}
 .guide-ol{margin:0;padding-inline-start:20px;display:grid;gap:8px;line-height:1.7}
+.gate{min-height:70vh;display:grid;place-items:center;padding:24px}.gate-card{max-width:380px;text-align:center;display:grid;gap:12px;justify-items:center;background:var(--surface,#fff);border:1px solid var(--line);border-radius:18px;padding:28px 22px}
+.gate-card h1{margin:0;font-size:22px}.gate-card p{margin:0;color:var(--muted)}.gate-card img{border-radius:16px}.gate-err{background:#fdecec;color:#9b1c1c;border-radius:10px;padding:8px 12px;font-size:14px}
+body.gated .steps,body.gated #btn-hist,body.gated #btn-new,body.gated #btn-settings,body.gated footer,body.gated .foot{display:none!important}
 </style>
 </head>
 <body>
@@ -838,15 +841,53 @@ function learnStats(list){const st={photos:0,kept:0,edited:0,wrong:0,missed:0,re
     st.wrong+=(p.rejected||[]).length}
   const found=st.kept+st.edited, real=found+st.missed, said=found+st.wrong;
   st.recall=real?Math.round(found/real*100):null; st.precision=said?Math.round(st.kept/said*100):null; return st}
+// photo with the damage boxes and numbers burned in (for the shop app's reports)
+async function annotate(p){
+  const img=await loadImg(p.src), W=img.naturalWidth, H=img.naturalHeight, c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d');g.drawImage(img,0,0);const lw=Math.max(3,Math.round(Math.max(W,H)/320)), fs=Math.max(16,Math.round(Math.max(W,H)/45));
+  g.font=`700 ${fs}px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif`;g.textBaseline='top';g.direction='rtl';
+  p.damages.forEach((d,i)=>{const x=d.x0/100*W,y=d.y0/100*H,w=(d.x1-d.x0)/100*W,h=(d.y1-d.y0)/100*H,col=SEV_COLOR[d.severity]||'#e11d48';
+    g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.45)';g.strokeRect(x,y,w,h);g.strokeStyle=col;g.strokeRect(x+lw/2,y+lw/2,w-lw,h-lw);
+    const t=`${KINDS[d.kind]||''} ${arNum(i+1)}`, tw=g.measureText(t).width+fs*.6, ty=y>fs*1.4?y-fs*1.35:y+h+2;
+    g.fillStyle=col;g.fillRect(x,ty,tw,fs*1.3);g.fillStyle='#fff';g.textAlign='right';g.fillText(t,x+tw-fs*.3,ty+fs*.15)});
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+}
+function summaryText(){const all=allDamages();if(!all.length)return '';const by={};for(const d of all)by[d.kind]=(by[d.kind]||0)+1;
+  return Object.entries(by).map(([k,n])=>`${arNum(n)} ${KINDS[k]}`).join('، ')+` — إجمالي ${arNum(all.length)} ضرر`}
+/* ---------- single sign-in with the shop app ---------- */
+const APP_URL='https://app.ishaq.com.sa/';
+let session=store.get('session',null);
+function sessionValid(){return session&&session.exp*1000>Date.now()}
+async function ssoGate(){
+  const m=location.hash.match(/[#&]sso=([A-Za-z0-9_.-]{20,4096})/);
+  if(m){history.replaceState(null,'',location.pathname+location.search);
+    try{const r=await fetch('api/sso.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:m[1]})});const j=await r.json();
+      if(r.ok&&j.session){session={tok:j.session,name:j.name,role:j.role,exp:j.exp};store.set('session',session);if(!settings.tech&&j.name){settings.tech=j.name;saveSettings()}toast(`أهلاً ${j.name||''} 👋`)}
+      else{showGate(j.error||'تعذر تسجيل الدخول.');return false}}catch(e){showGate('تعذر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.');return false}}
+  if(!sessionValid()){showGate();return false}
+  // confirm with the server when online; offline keeps working until the session expires
+  fetch('api/sso.php?check=1',{headers:{'X-Vision-Session':session.tok},cache:'no-store'}).then(r=>{if(r.status===401){session=null;store.set('session',null);showGate('انتهت الجلسة. سجّل الدخول من جديد.')}}).catch(()=>{});
+  return true}
+function showGate(msg){
+  document.body.classList.add('gated');
+  $('#main').innerHTML=`<div class="gate"><div class="gate-card">
+    <img src="icons/icon-192.png" alt="" width="72" height="72">
+    <h1>إسحاق Vision</h1><p>للموظفين فقط. سجّل الدخول بحسابك في تطبيق الورشة.</p>
+    ${msg?`<div class="gate-err">${esc(msg)}</div>`:''}
+    <a class="btn primary" href="${APP_URL}?vision=1">${ICON.up}تسجيل الدخول عبر تطبيق الورشة</a>
+    <p class="hint">بعد الدخول يرجع لك Vision تلقائياً، وتبقى الجلسة ٣٠ يوماً حتى بدون إنترنت.</p></div></div>`;
+}
+function signOut(){session=null;store.set('session',null);location.reload()}
 async function sendToJob(){
   const list=insp.photos.filter(p=>p.damages.length||['before','after'].includes(p.view)||VIEWS.some(v=>v.req&&v.id===p.view));
   if(!list.length){toast('صوّر السيارة أولاً.');return}
   const btn=$('#r-job');if(btn){btn.disabled=true;btn.textContent='جاري الإرسال…'}
   const photos=[];
   for(const p of list){const blob=await (await fetch(p.src)).blob();
-    photos.push({view:p.view,label:VIEW_LABEL[p.view]||'',blob,w:p.w||0,h:p.h||0,reviewed:!!p.reviewed,
+    const annotated=p.damages.length?await annotate(p):null;
+    photos.push({view:p.view,label:VIEW_LABEL[p.view]||'',blob,annotated,w:p.w||0,h:p.h||0,reviewed:!!p.reviewed,
       damages:p.damages.map(d=>({kind:d.kind,panel:d.panel,size:d.size,severity:d.severity,pdr:d.pdr,conf:d.conf||null,source:d.source||'manual',note:d.note||'',box:[d.x0,d.y0,d.x1,d.y1].map(v=>+(+v).toFixed(2))}))})}
-  const msg={type:'ishaq-vision-result',v:1,job:insp.job||'',ref:insp.ref,vehicle:insp.vehicle,summary:insp.summary||'',photos,model:localModel?localModel.version:''};
+  const msg={type:'ishaq-vision-result',v:1,job:insp.job||'',newJob:!!insp.newJob,ref:insp.ref,vehicle:insp.vehicle,customer:{name:insp.customer.name||'',phone:insp.customer.phone||''},summary:insp.summary||summaryText(),photos,model:localModel?localModel.version:''};
   let acked=false;const onAck=e=>{if(!PARENT_ORIGINS.includes(e.origin)||!e.data||e.data.type!=='ishaq-vision-ack')return;acked=true;window.removeEventListener('message',onAck);
     if(btn){btn.disabled=false;btn.innerHTML=ICON.ok+(e.data.ok?'تم الإرسال':'أعد الإرسال')}toast(e.data.ok?`تمت إضافة ${arNum(e.data.photos||0)} صورة و${arNum(e.data.marks||0)} علامة إلى أمر العمل.`:('تعذر الإرسال: '+(e.data.error||'')))};
   window.addEventListener('message',onAck);
@@ -883,7 +924,7 @@ function renderReport(){
   $('#main').innerHTML=`
   <div class="page-h"><div><h1>تقرير الفحص</h1><p>راجع التقرير وعدّل الملخص، ثم اطبعه أو شاركه مع العميل.</p></div></div>
   <div class="rep-tools no-print">
-   ${EMBED?`<button class="btn primary" id="r-job">${ICON.up}إرسال الصور والأضرار إلى أمر العمل${insp.job?' '+esc(insp.job):''}</button>`:''}
+   ${EMBED?`<button class="btn primary" id="r-job">${ICON.up}${insp.newJob?'إنشاء أمر عمل بالصور والأضرار':'إرسال الصور والأضرار إلى أمر العمل'+(insp.job?' '+esc(insp.job):'')}</button>`:''}
    <button class="btn" id="r-print">${ICON.print}طباعة / PDF</button>
    <button class="btn wa" id="r-wa">${ICON.wa}إرسال الملخص واتساب</button>
    <label class="btn" style="gap:10px"><input type="checkbox" id="r-est" ${settings.showEstimate?'checked':''}> إظهار التقدير في التقرير</label>
@@ -994,7 +1035,9 @@ async function openSettings(){
   setTimeout(()=>{const bt=document.getElementById('s-train');if(bt)bt.onclick=()=>exportTraining(all)},0);
   const sensF=localModel?`<div class="field"><label for="s-sens">حساسية الاكتشاف التلقائي</label><select id="s-sens">${Object.entries(SENS).map(([k,v])=>`<option value="${k}" ${(settings.sens||'high')===k?'selected':''}>${v.label}</option>`).join('')}</select><div class="hint" id="s-sens-h">${(SENS[settings.sens]||SENS.high).hint}</div></div>`:'';
   setTimeout(()=>{const sl=document.getElementById('s-sens');if(sl)sl.onchange=()=>{document.getElementById('s-sens-h').textContent=SENS[sl.value].hint}},0);
-  const r=await modal({title:'الإعدادات',body:`${learn}${sensF}
+  const acct=(!EMBED&&session)?`<div class="field"><label>الحساب</label><div class="row" style="gap:8px;align-items:center"><span>${esc(session.name||'موظف')} · ${esc({owner:'المالك',manager:'مدير',employee:'موظف'}[session.role]||session.role||'')}</span><button class="btn sm" type="button" id="s-out">تسجيل الخروج</button></div></div>`:'';
+  setTimeout(()=>{const o=document.getElementById('s-out');if(o)o.onclick=signOut},0);
+  const r=await modal({title:'الإعدادات',body:`${acct}${learn}${sensF}
    <div class="field"><label for="s-tech">اسم الفاحص الافتراضي</label><input class="inp" id="s-tech" value="${esc(settings.tech)}"></div>
    <div class="field"><label for="s-pin">رمز دخول التحليل</label><input class="inp num" id="s-pin" type="password" value="${esc(settings.pin)}" autocomplete="off"><span class="hint">الرمز اللي حددته في ملف إعدادات الخادم.</span></div>
    <div class="field"><label>جدول التقدير الداخلي (ريال، للشدة الخفيفة)</label>
@@ -1028,10 +1071,13 @@ document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('in
   try{const r=await fetch('api/analyze.php',{cache:'no-store'});const j=await r.json();aiOn=!!j.configured}catch(e){aiOn=false}
   try{const r=await fetch('model/ishaq-vision.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.format==='ishaq-yolo-detect-v1'&&Array.isArray(j.kinds))localModel=j}}catch(e){}
   if('serviceWorker' in navigator&&!EMBED){navigator.serviceWorker.register('sw.js').then(reg=>{const v=localModel?localModel.version+(localModel.models||[]).map(m=>m.file).join(','):'';const send=()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'models-version',v});send();navigator.serviceWorker.addEventListener('controllerchange',send)}).catch(()=>{})}
+  if(!EMBED&&!(await ssoGate()))return;
   if(EMBED){document.body.classList.add('embed');insp=newInspection();insp.job=QS.get('job')||'';
     for(const k of ['make','model','year','color','plate','vin','mileage'])if(QS.get(k))insp.vehicle[k]=QS.get(k).slice(0,60);
     if(QS.get('cust'))insp.customer.name=QS.get('cust').slice(0,80);
-    insp.note=insp.job?`أمر عمل ${insp.job}`:'';persist();go('photos');return}
+    if(QS.get('phone'))insp.customer.phone=QS.get('phone').slice(0,20);
+    insp.newJob=QS.get('new')==='1';
+    insp.note=insp.job?`أمر عمل ${insp.job}`:'';persist();go(insp.newJob?'car':'photos');return}
   const cur=store.get('current',null);
   if(dbReady&&cur)insp=await DB.get(cur).catch(()=>null);
   if(!insp&&!dbReady)insp=store.get('fallback',null);
