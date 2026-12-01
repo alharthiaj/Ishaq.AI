@@ -855,7 +855,7 @@ async function annotate(p){
 function summaryText(){const all=allDamages();if(!all.length)return '';const by={};for(const d of all)by[d.kind]=(by[d.kind]||0)+1;
   return Object.entries(by).map(([k,n])=>`${arNum(n)} ${KINDS[k]}`).join('، ')+` — إجمالي ${arNum(all.length)} ضرر`}
 /* ---------- single sign-in with the shop app ---------- */
-const SSO_REQUIRED=false; // turn on once app.ishaq.com.sa has the ?vision=1 handoff
+const SSO_REQUIRED=true;
 const APP_URL='https://app.ishaq.com.sa/';
 let session=store.get('session',null);
 function sessionValid(){return session&&session.exp*1000>Date.now()}
