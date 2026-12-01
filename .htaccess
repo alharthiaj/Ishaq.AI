@@ -26,3 +26,13 @@ AddType application/octet-stream .onnx
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE application/octet-stream application/wasm application/json
 </IfModule>
+
+# Only the Ishaq shop app (app.ishaq.com.sa) may show Vision inside it; the parent site sets SAMEORIGIN
+<IfModule mod_headers.c>
+  Header always unset X-Frame-Options
+  Header always set Content-Security-Policy "upgrade-insecure-requests; frame-ancestors 'self' https://app.ishaq.com.sa; object-src 'none'; base-uri 'self'"
+</IfModule>
+<FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+AddType application/manifest+json .webmanifest

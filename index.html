@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f2223">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ishaq Vision">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>إسحاق Vision · فحص أضرار السيارة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -266,6 +273,8 @@ textarea.inp{min-height:90px;resize:vertical}
 .guide{list-style:none;margin:0;padding:0;display:grid;gap:8px}.guide li{display:flex;gap:8px;align-items:flex-start}.guide li svg{width:18px;height:18px;flex:none;color:var(--ok,#2e8b57);margin-top:2px}
 .guide-sil{display:flex;justify-content:center;margin:0 0 12px;color:var(--muted)}.guide-sil svg{width:160px;height:auto}
 .sens-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-inline-start:6px}.sens-chip select{border:0;background:transparent;font:inherit;color:var(--ink,inherit);padding:2px}
+body.embed #btn-hist,body.embed #btn-new,body.embed #btn-install{display:none!important}
+.guide-ol{margin:0;padding-inline-start:20px;display:grid;gap:8px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -278,6 +287,7 @@ textarea.inp{min-height:90px;resize:vertical}
     <div class="top-ref"><span class="lbl">رقم الفحص</span><span class="num" id="ref-top">—</span><span id="status-pill" class="pill draft">مسودة</span></div>
     <button class="icon-btn" id="btn-new" title="فحص جديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="sr">فحص جديد</span></button>
     <button class="icon-btn" id="btn-hist" title="سجل الفحوص"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="sr">سجل الفحوص</span></button>
+    <button class="icon-btn" id="btn-install" title="تثبيت التطبيق على الجوال" aria-label="تثبيت التطبيق" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3"/><path d="M10 18h4"/></svg></button>
     <button class="icon-btn" id="btn-settings" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="sr">الإعدادات</span></button>
     <button class="icon-btn" id="btn-theme" title="الوضع الداكن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span class="sr">الوضع الداكن</span></button>
   </div>
@@ -293,6 +303,10 @@ textarea.inp{min-height:90px;resize:vertical}
 <script>
 'use strict';
 /* ---------- constants ---------- */
+/* embedded inside the shop app (app.ishaq.com.sa): results go back to the job with postMessage */
+const QS=new URLSearchParams(location.search);
+const PARENT_ORIGINS=['https://app.ishaq.com.sa'];
+const EMBED=QS.get('embed')==='1'&&window.parent!==window;
 const KINDS={dent:'طعجة',scratch:'خدش',crack:'كسر أو شرخ',paint_chip:'تقشّر بوية',hail:'نقرات برد',other:'أخرى'};
 const KIND_EN={dent:'dent',scratch:'scratch',crack:'crack',paint_chip:'paint_chip',hail:'hail',other:'other'};
 const SEV={light:'خفيف',medium:'متوسط',heavy:'شديد'};
@@ -818,6 +832,21 @@ function learnStats(list){const st={photos:0,kept:0,edited:0,wrong:0,missed:0,re
     st.wrong+=(p.rejected||[]).length}
   const found=st.kept+st.edited, real=found+st.missed, said=found+st.wrong;
   st.recall=real?Math.round(found/real*100):null; st.precision=said?Math.round(st.kept/said*100):null; return st}
+async function sendToJob(){
+  const list=insp.photos.filter(p=>p.damages.length||['before','after'].includes(p.view)||VIEWS.some(v=>v.req&&v.id===p.view));
+  if(!list.length){toast('صوّر السيارة أولاً.');return}
+  const btn=$('#r-job');if(btn){btn.disabled=true;btn.textContent='جاري الإرسال…'}
+  const photos=[];
+  for(const p of list){const blob=await (await fetch(p.src)).blob();
+    photos.push({view:p.view,label:VIEW_LABEL[p.view]||'',blob,w:p.w||0,h:p.h||0,reviewed:!!p.reviewed,
+      damages:p.damages.map(d=>({kind:d.kind,panel:d.panel,size:d.size,severity:d.severity,pdr:d.pdr,conf:d.conf||null,source:d.source||'manual',note:d.note||'',box:[d.x0,d.y0,d.x1,d.y1].map(v=>+(+v).toFixed(2))}))})}
+  const msg={type:'ishaq-vision-result',v:1,job:insp.job||'',ref:insp.ref,vehicle:insp.vehicle,summary:insp.summary||'',photos,model:localModel?localModel.version:''};
+  let acked=false;const onAck=e=>{if(!PARENT_ORIGINS.includes(e.origin)||!e.data||e.data.type!=='ishaq-vision-ack')return;acked=true;window.removeEventListener('message',onAck);
+    if(btn){btn.disabled=false;btn.innerHTML=ICON.ok+(e.data.ok?'تم الإرسال':'أعد الإرسال')}toast(e.data.ok?`تمت إضافة ${arNum(e.data.photos||0)} صورة و${arNum(e.data.marks||0)} علامة إلى أمر العمل.`:('تعذر الإرسال: '+(e.data.error||'')))};
+  window.addEventListener('message',onAck);
+  for(const o of PARENT_ORIGINS)try{window.parent.postMessage(msg,o)}catch(e){}
+  setTimeout(()=>{if(!acked){window.removeEventListener('message',onAck);if(btn){btn.disabled=false;btn.innerHTML=ICON.up+'أعد الإرسال'}toast('ما وصل رد من تطبيق الورشة. تأكد إنك فاتح الفحص من داخل أمر العمل.')}},60000);
+}
 function guessPanel(view){return {front:'front_bumper',back:'rear_bumper',left:'fl_door',right:'fr_door',front_left:'fl_fender',front_right:'fr_fender',rear_left:'rl_quarter',rear_right:'rr_quarter',roof:'roof'}[view]||'unknown'}
 
 /* ---------- step 4: report ---------- */
@@ -831,6 +860,7 @@ function renderReport(){
   $('#main').innerHTML=`
   <div class="page-h"><div><h1>تقرير الفحص</h1><p>راجع التقرير وعدّل الملخص، ثم اطبعه أو شاركه مع العميل.</p></div></div>
   <div class="rep-tools no-print">
+   ${EMBED?`<button class="btn primary" id="r-job">${ICON.up}إرسال الصور والأضرار إلى أمر العمل${insp.job?' '+esc(insp.job):''}</button>`:''}
    <button class="btn" id="r-print">${ICON.print}طباعة / PDF</button>
    <button class="btn wa" id="r-wa">${ICON.wa}إرسال الملخص واتساب</button>
    <label class="btn" style="gap:10px"><input type="checkbox" id="r-est" ${settings.showEstimate?'checked':''}> إظهار التقدير في التقرير</label>
@@ -858,6 +888,7 @@ function renderReport(){
   $('#r-sum').oninput=e=>{insp.summary=e.target.value;persist();$('.rp-sum').textContent=insp.summary||autoSum};
   $('#r-est').onchange=e=>{settings.showEstimate=e.target.checked;saveSettings();renderReport()};
   $('#r-print').onclick=()=>window.print();
+  if(EMBED)$('#r-job').onclick=sendToJob;
   $('#r-wa').onclick=()=>{
     const lines=[`تقرير فحص إسحاق PDR · ${insp.ref}`,[v.make,v.model,v.year].filter(Boolean).join(' '),'',insp.summary||autoSum,'',...all.map((d,i)=>`${i+1}. ${PANELS[d.panel]}: ${KINDS[d.kind]} ${SEV[d.severity]} · ${PDR[d.pdr]}`)];
     if(settings.showEstimate&&est.total)lines.push('',`التقدير المبدئي: ${sar(est.total)} (السعر النهائي بعد الفحص)`);
@@ -954,6 +985,13 @@ async function openSettings(){
 $('#btn-theme').onclick=()=>{const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';store.set('theme',d?'light':'dark');try{localStorage.setItem('iv-theme',d?'light':'dark')}catch(e){}};
 $('#btn-hist').onclick=openHistory;
 $('#btn-settings').onclick=openSettings;
+$('#btn-install').onclick=installApp;
+if(!EMBED&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))$('#btn-install').hidden=false;
+let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;const b=document.getElementById('btn-install');if(b)b.hidden=false});
+function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+async function installApp(){if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;const b=document.getElementById('btn-install');if(b)b.hidden=true;if(r.outcome==='accepted')toast('تم تثبيت إسحاق Vision على الجهاز.');return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  await modal({title:'تثبيت التطبيق على الجوال',body:ios?'<ol class="guide-ol"><li>افتح الرابط في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (المربع والسهم) أسفل الشاشة.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.</li></ol>':'<ol class="guide-ol"><li>افتح الرابط في <b>Chrome</b>.</li><li>اضغط القائمة <b>⋮</b> أعلى الشاشة.</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</li></ol>',actions:[{id:'ok',label:'تمام',cls:'primary'}]})}
 $('#btn-new').onclick=async()=>{if(insp.photos.length&&!(await confirmBox('فحص جديد','الفحص الحالي محفوظ في السجل. تبدأ فحصاً جديداً؟')))return;insp=newInspection();curPhoto=null;curDmg=null;mapFilter=null;store.set('current',insp.id);persist();go('car')};
 $('#home-link').onclick=e=>{e.preventDefault();go('car')};
 document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('input,textarea,select'))return;
@@ -966,6 +1004,11 @@ document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('in
   try{await DB.open();dbReady=true}catch(e){dbReady=false}
   try{const r=await fetch('api/analyze.php',{cache:'no-store'});const j=await r.json();aiOn=!!j.configured}catch(e){aiOn=false}
   try{const r=await fetch('model/ishaq-vision.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.format==='ishaq-yolo-detect-v1'&&Array.isArray(j.kinds))localModel=j}}catch(e){}
+  if('serviceWorker' in navigator&&!EMBED){navigator.serviceWorker.register('sw.js').then(reg=>{const v=localModel?localModel.version+(localModel.models||[]).map(m=>m.file).join(','):'';const send=()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'models-version',v});send();navigator.serviceWorker.addEventListener('controllerchange',send)}).catch(()=>{})}
+  if(EMBED){document.body.classList.add('embed');insp=newInspection();insp.job=QS.get('job')||'';
+    for(const k of ['make','model','year','color','plate','vin','mileage'])if(QS.get(k))insp.vehicle[k]=QS.get(k).slice(0,60);
+    if(QS.get('cust'))insp.customer.name=QS.get('cust').slice(0,80);
+    insp.note=insp.job?`أمر عمل ${insp.job}`:'';persist();go('photos');return}
   const cur=store.get('current',null);
   if(dbReady&&cur)insp=await DB.get(cur).catch(()=>null);
   if(!insp&&!dbReady)insp=store.get('fallback',null);
