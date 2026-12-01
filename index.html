@@ -265,6 +265,7 @@ textarea.inp{min-height:90px;resize:vertical}
 .learn .lg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.learn .lg small{display:block;color:var(--muted);font-size:12px}.learn .lg b{font-size:20px}
 .guide{list-style:none;margin:0;padding:0;display:grid;gap:8px}.guide li{display:flex;gap:8px;align-items:flex-start}.guide li svg{width:18px;height:18px;flex:none;color:var(--ok,#2e8b57);margin-top:2px}
 .guide-sil{display:flex;justify-content:center;margin:0 0 12px;color:var(--muted)}.guide-sil svg{width:160px;height:auto}
+.sens-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-inline-start:6px}.sens-chip select{border:0;background:transparent;font:inherit;color:var(--ink,inherit);padding:2px}
 </style>
 </head>
 <body>
@@ -361,7 +362,7 @@ const DB={db:null,
  get(id){return new Promise((res,rej)=>{const q=this.tx('readonly').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
 };
 const store={get(k,d){try{const v=localStorage.getItem('iv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('iv-'+k,JSON.stringify(v))}catch(e){}}};
-let settings=Object.assign({pin:'',tech:'',showEstimate:false,prices:DEFAULT_PRICES,lastRef:0},store.get('settings',{}));
+let settings=Object.assign({pin:'',tech:'',showEstimate:false,sens:'high',prices:DEFAULT_PRICES,lastRef:0},store.get('settings',{}));
 const saveSettings=()=>store.set('settings',settings);
 
 /* ---------- state ---------- */
@@ -522,6 +523,10 @@ const ortSessions={};
 function modelList(){return Array.isArray(localModel.models)&&localModel.models.length?localModel.models:[{file:'ishaq-vision.onnx',size:localModel.size,weight:1}]}
 async function getSession(file){ if(ortSessions[file]) return ortSessions[file]; await loadOrt(); ortSessions[file]=await ort.InferenceSession.create('model/'+file,{executionProviders:['wasm']}); return ortSessions[file]; }
 const WIDE_VIEWS=new Set(VIEWS.map(v=>v.id));
+// sensitivity levels measured on 221 unseen small-dent photos: share of dents found / share of marks that are real
+const SENS={normal:{th:.3,label:'عادية',hint:'يلقى ٦٤٪ من الطعجات الصغيرة، و٨٩٪ من علاماته صحيحة'},high:{th:.2,label:'عالية (مستحسنة)',hint:'يلقى ٧٦٪ من الطعجات الصغيرة، و٨٢٪ من علاماته صحيحة'},max:{th:.12,label:'قصوى',hint:'يلقى ٨٢٪ من الطعجات الصغيرة، و٧١٪ من علاماته صحيحة — توقّع علامات زيادة يحذفها الفني'}};
+function setSens(v){settings.sens=v;saveSettings();toast(SENS[v].hint)}
+function sensTh(){return (SENS[settings.sens]||SENS.high).th}
 async function detectLocal(photo){
   const img=await loadImg(photo.src), IW=img.naturalWidth, IH=img.naturalHeight, cand=[];
   const ms=modelList();
@@ -546,7 +551,7 @@ async function detectOne(md,img,R){
   const t=out[sess.outputNames[0]], [, ch, N]=t.dims, v=t.data, nc=ch-4, cand=[], e=3/r;
   const fx=x=>clamp((R.sx+(x-px)/nw*R.sw)/IW*100), fy=y=>clamp((R.sy+(y-py)/nh*R.sh)/IH*100);
   for(let k=0;k<N;k++){let best=0,bi=0;for(let q=0;q<nc;q++){const sc=v[(4+q)*N+k];if(sc>best){best=sc;bi=q}}
-    best*=W;if(best<0.3)continue;if(md.only&&!md.only.includes(localModel.kinds[bi]))continue;const cx=v[k],cy=v[N+k],w=v[2*N+k],h=v[3*N+k];
+    best*=W;if(best<sensTh())continue;if(md.only&&!md.only.includes(localModel.kinds[bi]))continue;const cx=v[k],cy=v[N+k],w=v[2*N+k],h=v[3*N+k];
     if(R.tile){ // drop boxes cut by an inner tile edge
       const lx=(cx-w/2-px)/nw*R.sw, rx=(cx+w/2-px)/nw*R.sw, ty=(cy-h/2-py)/nh*R.sh, by=(cy+h/2-py)/nh*R.sh;
       if((R.sx>0&&lx<e)||(R.sx+R.sw<IW&&rx>R.sw-e)||(R.sy>0&&ty<e)||(R.sy+R.sh<IH&&by>R.sh-e))continue;
@@ -701,7 +706,7 @@ function renderDamage(){
   const est=estimate();
   $('#main').innerHTML=`
   <div class="page-h"><div><h1>مراجعة الأضرار</h1><p>شغّل التحليل أو ارسم مربعاً حول كل ضرر، ثم عدّل نوعه وشدته واعتمد الصورة.</p></div>
-   ${(aiOn||localModel)?`<button class="btn dark" id="btn-ai-all">${ICON.ai}${aiOn?'تحليل كل الصور بالذكاء الاصطناعي':'اكتشاف الأضرار تلقائياً'}</button>`:`<button class="btn primary" id="btn-draw-cta">${ICON.box}ارسم ضرر على الصورة</button>`}</div>
+   ${(aiOn||localModel)?`<button class="btn dark" id="btn-ai-all">${ICON.ai}${aiOn?'تحليل كل الصور بالذكاء الاصطناعي':'اكتشاف الأضرار تلقائياً'}</button>${localModel?`<label class="sens-chip" title="حساسية الاكتشاف"><span>الحساسية</span><select onchange="setSens(this.value)">${Object.entries(SENS).map(([k,v])=>`<option value="${k}" ${(settings.sens||'high')===k?'selected':''}>${v.label.replace(' (مستحسنة)','')}</option>`).join('')}</select></label>`:''}`:`<button class="btn primary" id="btn-draw-cta">${ICON.box}ارسم ضرر على الصورة</button>`}</div>
   ${(aiOn||localModel)?'':`<div class="card" style="margin-bottom:18px;border-color:var(--info-soft);background:var(--info-soft)"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start;padding:14px 18px">${ICON.bulb.replace('<svg','<svg width="22" height="22" style="color:var(--info);flex:none;margin-top:2px"')}<div><b>الوضع اليدوي</b><div class="hint" style="color:var(--muted);font-size:13px">اضغط «رسم ضرر» واسحب مربع حول كل طعجة أو خدش، حدّد النوع والشدة، ثم «اعتماد الصورة». كل صورة تعتمدها تنحفظ لتدريب نموذج إسحاق الخاص.</div></div></div></div>`}
   ${(()=>{const wide=new Set(VIEWS.map(v=>v.id)),need=new Set(),have=new Set();
     for(const x of photos)for(const d of x.damages){if(!d.panel||d.panel==='unknown')continue;if(wide.has(x.view))need.add(d.panel);else have.add(d.panel)}
@@ -933,13 +938,15 @@ async function openSettings(){
     <div class="hint" style="margin-top:6px">كل تصحيح يسويه الفني ينحفظ، ويدخل في تدريب النسخة الجاية. ${ls.reviewed?`عندك ${arNum(ls.reviewed)} صورة معتمدة جاهزة للتصدير.`:''}</div>
     ${ls.reviewed?`<button class="btn sm" type="button" id="s-train" style="margin-top:8px">${ICON.up}تصدير صور التدريب</button>`:''}</div></div>`:'';
   setTimeout(()=>{const bt=document.getElementById('s-train');if(bt)bt.onclick=()=>exportTraining(all)},0);
-  const r=await modal({title:'الإعدادات',body:`${learn}
+  const sensF=localModel?`<div class="field"><label for="s-sens">حساسية الاكتشاف التلقائي</label><select id="s-sens">${Object.entries(SENS).map(([k,v])=>`<option value="${k}" ${(settings.sens||'high')===k?'selected':''}>${v.label}</option>`).join('')}</select><div class="hint" id="s-sens-h">${(SENS[settings.sens]||SENS.high).hint}</div></div>`:'';
+  setTimeout(()=>{const sl=document.getElementById('s-sens');if(sl)sl.onchange=()=>{document.getElementById('s-sens-h').textContent=SENS[sl.value].hint}},0);
+  const r=await modal({title:'الإعدادات',body:`${learn}${sensF}
    <div class="field"><label for="s-tech">اسم الفاحص الافتراضي</label><input class="inp" id="s-tech" value="${esc(settings.tech)}"></div>
    <div class="field"><label for="s-pin">رمز دخول التحليل</label><input class="inp num" id="s-pin" type="password" value="${esc(settings.pin)}" autocomplete="off"><span class="hint">الرمز اللي حددته في ملف إعدادات الخادم.</span></div>
    <div class="field"><label>جدول التقدير الداخلي (ريال، للشدة الخفيفة)</label>
     <table class="ptable"><thead><tr><th>النوع</th><th>صغير</th><th>متوسط</th><th>كبير</th></tr></thead><tbody>${kinds.map(k=>`<tr><td>${KINDS[k]}</td>${['small','medium','large'].map(s=>`<td><input class="inp num" data-k="${k}" data-s="${s}" inputmode="numeric" value="${(settings.prices[k]||DEFAULT_PRICES[k])[s]}"></td>`).join('')}</tr>`).join('')}</tbody></table>
     <span class="hint">الشدة المتوسطة ×١٫٣ والشديدة ×١٫٧. الكسور لا تُسعّر تلقائياً.</span></div>`,
-   actions:[{id:'save',label:'حفظ',cls:'primary',value:s=>{settings.tech=s.querySelector('#s-tech').value.trim();settings.pin=s.querySelector('#s-pin').value.trim();const pr=JSON.parse(JSON.stringify(settings.prices));s.querySelectorAll('[data-k]').forEach(i=>{(pr[i.dataset.k]||(pr[i.dataset.k]={}))[i.dataset.s]=Math.max(0,+i.value||0)});settings.prices=pr;saveSettings()}},{id:'no',label:'إلغاء',cls:'ghost'}]});
+   actions:[{id:'save',label:'حفظ',cls:'primary',value:s=>{const ss=s.querySelector('#s-sens');if(ss)settings.sens=ss.value;settings.tech=s.querySelector('#s-tech').value.trim();settings.pin=s.querySelector('#s-pin').value.trim();const pr=JSON.parse(JSON.stringify(settings.prices));s.querySelectorAll('[data-k]').forEach(i=>{(pr[i.dataset.k]||(pr[i.dataset.k]={}))[i.dataset.s]=Math.max(0,+i.value||0)});settings.prices=pr;saveSettings()}},{id:'no',label:'إلغاء',cls:'ghost'}]});
   if(r==='save'){toast('تم حفظ الإعدادات.');render()}
 }
 
