@@ -855,6 +855,7 @@ async function annotate(p){
 function summaryText(){const all=allDamages();if(!all.length)return '';const by={};for(const d of all)by[d.kind]=(by[d.kind]||0)+1;
   return Object.entries(by).map(([k,n])=>`${arNum(n)} ${KINDS[k]}`).join('، ')+` — إجمالي ${arNum(all.length)} ضرر`}
 /* ---------- single sign-in with the shop app ---------- */
+const SSO_REQUIRED=false; // turn on once app.ishaq.com.sa has the ?vision=1 handoff
 const APP_URL='https://app.ishaq.com.sa/';
 let session=store.get('session',null);
 function sessionValid(){return session&&session.exp*1000>Date.now()}
@@ -1071,7 +1072,7 @@ document.addEventListener('keydown',e=>{if(step!=='damage'||e.target.matches('in
   try{const r=await fetch('api/analyze.php',{cache:'no-store'});const j=await r.json();aiOn=!!j.configured}catch(e){aiOn=false}
   try{const r=await fetch('model/ishaq-vision.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.format==='ishaq-yolo-detect-v1'&&Array.isArray(j.kinds))localModel=j}}catch(e){}
   if('serviceWorker' in navigator&&!EMBED){navigator.serviceWorker.register('sw.js').then(reg=>{const v=localModel?localModel.version+(localModel.models||[]).map(m=>m.file).join(','):'';const send=()=>navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'models-version',v});send();navigator.serviceWorker.addEventListener('controllerchange',send)}).catch(()=>{})}
-  if(!EMBED&&!(await ssoGate()))return;
+  if(!EMBED&&SSO_REQUIRED&&!(await ssoGate()))return;
   if(EMBED){document.body.classList.add('embed');insp=newInspection();insp.job=QS.get('job')||'';
     for(const k of ['make','model','year','color','plate','vin','mileage'])if(QS.get(k))insp.vehicle[k]=QS.get(k).slice(0,60);
     if(QS.get('cust'))insp.customer.name=QS.get('cust').slice(0,80);
