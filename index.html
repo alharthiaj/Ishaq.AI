@@ -590,7 +590,7 @@ async function analyzeLocal(photos){
       for(const b of await detectLocal(p)){
         if(b.x1-b.x0<.8||b.y1-b.y0<.8)continue;
         const area=(b.x1-b.x0)*(b.y1-b.y0)/100;
-        const nd={id:uid(),aiKind:KINDS[b.kind]?b.kind:'other',model:localModel.version||'',kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view),severity:area>6?'heavy':area>1.5?'medium':'light',size:area>6?'large':area>1.5?'medium':'small',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
+        const nd={id:uid(),aiKind:KINDS[b.kind]?b.kind:'other',model:localModel.version||'',kind:KINDS[b.kind]?b.kind:'other',panel:guessPanel(p.view,b),severity:area>6?'heavy':area>1.5?'medium':'light',size:area>6?'large':area>1.5?'medium':'small',pdr:b.kind==='crack'?'unlikely':'inspection',paintIntact:true,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,conf:Math.round(b.conf*100),note:'',source:'ai'};
         if(p.damages.some(o=>o.kind===nd.kind&&iou(o,nd)>.55))continue;
         p.damages.push(nd);added++;
       }
@@ -824,7 +824,7 @@ function bindDamage(){
   };
   stage.onpointerup=e=>{if(!st)return;const b=pt(e);
     if(st.mode==='draw'){$('#tmpbox')?.remove();const x0=Math.min(st.a.x,b.x),y0=Math.min(st.a.y,b.y),x1=Math.max(st.a.x,b.x),y1=Math.max(st.a.y,b.y);
-      if(x1-x0>1.2&&y1-y0>1.2){const guess=mapFilter||guessPanel(p.view);const d={id:uid(),kind:'dent',panel:guess,severity:'light',size:'small',pdr:'possible',paintIntact:true,x0,y0,x1,y1,conf:0,note:'',source:'manual'};p.damages.push(d);curDmg=d.id;drawMode=false;persist();st=null;renderDamage();toast('أضيف الضرر. حدّد نوعه وشدته من اللوحة الجانبية.');return}}
+      if(x1-x0>1.2&&y1-y0>1.2){const guess=mapFilter||guessPanel(p.view,{x0,y0,x1,y1});const d={id:uid(),kind:'dent',panel:guess,severity:'light',size:'small',pdr:'possible',paintIntact:true,x0,y0,x1,y1,conf:0,note:'',source:'manual'};p.damages.push(d);curDmg=d.id;drawMode=false;persist();st=null;renderDamage();toast('أضيف الضرر. حدّد نوعه وشدته من اللوحة الجانبية.');return}}
     else if(st.moved){if(st.d.source==='ai')st.d.source='ai-edited';persist()}
     st=null;
   };
@@ -853,7 +853,24 @@ async function sendToJob(){
   for(const o of PARENT_ORIGINS)try{window.parent.postMessage(msg,o)}catch(e){}
   setTimeout(()=>{if(!acked){window.removeEventListener('message',onAck);if(btn){btn.disabled=false;btn.innerHTML=ICON.up+'أعد الإرسال'}toast('ما وصل رد من تطبيق الورشة. تأكد إنك فاتح الفحص من داخل أمر العمل.')}},60000);
 }
-function guessPanel(view){return {front:'front_bumper',back:'rear_bumper',left:'fl_door',right:'fr_door',front_left:'fl_fender',front_right:'fr_fender',rear_left:'rl_quarter',rear_right:'rr_quarter',roof:'roof'}[view]||'unknown'}
+// panel from the photo angle + where the damage sits in the photo (an estimate the technician can change).
+// Driver (left) side photo: the car's front is on the image's left; passenger (right) side: on the image's right.
+function guessPanel(view,b){
+  const base={front:'front_bumper',back:'rear_bumper',left:'fl_door',right:'fr_door',front_left:'fl_fender',front_right:'fr_fender',rear_left:'rl_quarter',rear_right:'rr_quarter',roof:'roof'}[view]||'unknown';
+  if(!b)return base;
+  const cx=(b.x0+b.x1)/2, cy=(b.y0+b.y1)/2;
+  const frontFace=()=>cy<45?'hood':'front_bumper', rearFace=()=>cy<50?'trunk':'rear_bumper';
+  switch(view){
+    case 'front':return frontFace();
+    case 'back':return rearFace();
+    case 'left':return cx<30?'fl_fender':cx<52?'fl_door':cx<74?'rl_door':'rl_quarter';
+    case 'right':return cx>70?'fr_fender':cx>48?'fr_door':cx>26?'rr_door':'rr_quarter';
+    case 'front_left':return cx>50?frontFace():'fl_fender';
+    case 'front_right':return cx<50?frontFace():'fr_fender';
+    case 'rear_left':return cx<50?rearFace():'rl_quarter';
+    case 'rear_right':return cx>50?rearFace():'rr_quarter';
+  }
+  return base}
 
 /* ---------- step 4: report ---------- */
 function renderReport(){
